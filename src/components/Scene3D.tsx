@@ -28,16 +28,16 @@ interface Scene3DProps {
 }
 
 /** 房间地板 */
-const RoomFloorMesh: React.FC<{ room: Room; showLabel: boolean }> = ({
+const RoomFloorMesh: React.FC<{ room: Room; showLabel: boolean; isDarkScene: boolean }> = ({
   room,
   showLabel,
+  isDarkScene,
 }) => {
   const { geometry, center } = useMemo(() => {
     const shape = new THREE.Shape();
     let cx = 0,
       cy = 0;
     room.polygon.forEach(([x, y], idx) => {
-      // Shape is in XY, rotated -PI/2 around X so shape +Y maps to -Z, hence use -y
       if (idx === 0) shape.moveTo(x * S, -y * S);
       else shape.lineTo(x * S, -y * S);
       cx += x;
@@ -54,11 +54,11 @@ const RoomFloorMesh: React.FC<{ room: Room; showLabel: boolean }> = ({
 
   return (
     <group>
-      <mesh geometry={geometry} position={[0, 0.005, 0]} receiveShadow>
+      <mesh geometry={geometry} position={[0, 0.004, 0]} receiveShadow>
         <meshStandardMaterial
-          color={room.floorColor ?? '#283140'}
-          roughness={0.85}
-          metalness={0.05}
+          color={room.floorColor ?? '#EFEBE3'}
+          roughness={0.88}
+          metalness={0.02}
         />
       </mesh>
       {showLabel && (
@@ -68,7 +68,13 @@ const RoomFloorMesh: React.FC<{ room: Room; showLabel: boolean }> = ({
           distanceFactor={12}
           style={{ pointerEvents: 'none' }}
         >
-          <div className="px-2 py-0.5 rounded bg-slate-950/75 border border-slate-700/60 text-[11px] font-medium text-slate-200 whitespace-nowrap backdrop-blur-xs">
+          <div
+            className={`px-2 py-0.5 rounded-md text-[11px] font-medium whitespace-nowrap shadow-xs border ${
+              isDarkScene
+                ? 'bg-slate-900/80 border-slate-700 text-slate-100'
+                : 'bg-white/90 border-slate-200/90 text-slate-700'
+            }`}
+          >
             {room.name}
           </div>
         </Html>
@@ -77,7 +83,7 @@ const RoomFloorMesh: React.FC<{ room: Room; showLabel: boolean }> = ({
   );
 };
 
-/** 带精准门窗开洞的 3D 墙体 */
+/** 建筑沙盘风格 3D 墙体与门窗 */
 const WallMesh3D: React.FC<{
   wall: Wall;
   openings: Opening[];
@@ -86,7 +92,10 @@ const WallMesh3D: React.FC<{
   onSelect: () => void;
 }> = ({ wall, openings, selected, cutaway, onSelect }) => {
   const len = wallLength(wall);
-  const angle = Math.atan2(wall.end[1] - wall.start[1], wall.end[0] - wall.start[0]);
+  const angle = Math.atan2(
+    wall.end[1] - wall.start[1],
+    wall.end[0] - wall.start[0]
+  );
   const matSpec = WALL_MATERIALS[wall.material];
   const segments = useMemo(
     () => decomposeWallWithOpenings(wall, openings),
@@ -98,7 +107,15 @@ const WallMesh3D: React.FC<{
     [openings, wall.id]
   );
 
-  const maxH = cutaway ? 1100 : wall.height;
+  const maxH = cutaway ? 1050 : wall.height;
+
+  const capColor = selected
+    ? '#2563EB'
+    : wall.material === 'concrete_bearing'
+    ? '#475569'
+    : wall.material === 'brick'
+    ? '#94A3B8'
+    : '#CBD5E1';
 
   return (
     <group
@@ -129,31 +146,27 @@ const WallMesh3D: React.FC<{
               args={[seg.length * S, clampedH * S, wall.thickness * S]}
             />
             <meshStandardMaterial
-              color={selected ? '#38bdf8' : matSpec.color3D}
-              roughness={wall.material === 'glass' ? 0.15 : 0.8}
-              metalness={wall.material === 'glass' ? 0.2 : 0.08}
+              color={selected ? '#60A5FA' : matSpec.color3D}
+              roughness={wall.material === 'glass' ? 0.12 : 0.85}
+              metalness={wall.material === 'glass' ? 0.15 : 0.03}
               transparent={wall.material === 'glass' || cutaway}
               opacity={
-                wall.material === 'glass'
-                  ? 0.35
-                  : cutaway
-                  ? 0.88
-                  : 1
+                wall.material === 'glass' ? 0.32 : cutaway ? 0.92 : 1
               }
             />
           </mesh>
         );
       })}
 
-      {/* 承重墙顶部深色结构标识带 */}
-      {wall.material === 'concrete_bearing' && (
-        <mesh position={[(len / 2) * S, maxH * S + 0.006, 0]}>
-          <boxGeometry args={[len * S, 0.012, (wall.thickness + 10) * S]} />
-          <meshBasicMaterial color={selected ? '#38bdf8' : '#1e293b'} />
+      {/* 墙顶建筑剖切盖帽（清晰区分承重剪力墙与轻体墙） */}
+      {wall.material !== 'glass' && (
+        <mesh position={[(len / 2) * S, maxH * S + 0.008, 0]}>
+          <boxGeometry args={[len * S, 0.016, (wall.thickness + 8) * S]} />
+          <meshStandardMaterial color={capColor} roughness={0.6} />
         </mesh>
       )}
 
-      {/* 门窗玻璃与框体示意 */}
+      {/* 门窗与玻璃 */}
       {wallOpenings.map((op) => {
         if (op.sillHeight >= maxH) return null;
         const clampedH = Math.min(op.height, maxH - op.sillHeight);
@@ -172,23 +185,26 @@ const WallMesh3D: React.FC<{
               <mesh>
                 <boxGeometry args={[op.width * S, clampedH * S, 0.04]} />
                 <meshStandardMaterial
-                  color="#38bdf8"
+                  color="#7DD3FC"
                   transparent
-                  opacity={0.22}
-                  roughness={0.1}
-                  metalness={0.3}
+                  opacity={0.28}
+                  roughness={0.08}
+                  metalness={0.2}
                 />
               </mesh>
             ) : (
-              /* 半开门扇示意 */
-              <group position={[(-op.width / 2) * S, 0, 0]} rotation={[0, -0.55, 0]}>
+              /* 原木色半开门扇示意 */
+              <group
+                position={[(-op.width / 2) * S, 0, 0]}
+                rotation={[0, -0.55, 0]}
+              >
                 <mesh position={[(op.width / 2) * S, 0, 0]} castShadow>
                   <boxGeometry args={[op.width * S, clampedH * S, 0.045]} />
                   <meshStandardMaterial
-                    color="#785a40"
-                    roughness={0.7}
+                    color="#B08968"
+                    roughness={0.65}
                     transparent={cutaway}
-                    opacity={cutaway ? 0.65 : 0.92}
+                    opacity={cutaway ? 0.72 : 0.96}
                   />
                 </mesh>
               </group>
@@ -213,7 +229,6 @@ const WifiHeatmapPlane: React.FC<{ wifiResult: WifiGridResult }> = ({
     );
     tex.magFilter = THREE.LinearFilter;
     tex.minFilter = THREE.LinearFilter;
-    // Flip Y=false maps row 0 to UV v=0; in plane rotated -PI/2 around X, v=1 is -Z (top), v=0 is +Z (bottom)
     tex.flipY = true;
     tex.needsUpdate = true;
     return tex;
@@ -227,7 +242,7 @@ const WifiHeatmapPlane: React.FC<{ wifiResult: WifiGridResult }> = ({
     <mesh
       position={[
         (wifiResult.minX + wifiResult.widthMm / 2) * S,
-        0.025,
+        0.022,
         (wifiResult.minY + wifiResult.depthMm / 2) * S,
       ]}
       rotation={[-Math.PI / 2, 0, 0]}
@@ -236,7 +251,7 @@ const WifiHeatmapPlane: React.FC<{ wifiResult: WifiGridResult }> = ({
       <meshBasicMaterial
         map={texture}
         transparent
-        opacity={0.78}
+        opacity={0.62}
         depthWrite={false}
       />
     </mesh>
@@ -256,7 +271,7 @@ const SensorFovMesh: React.FC<{
     fov.polygon.forEach(([x, y], idx) => {
       if (idx === 0) shape.moveTo(x * S, -y * S);
       else shape.lineTo(x * S, -y * S);
-      pts.push(new THREE.Vector3(x * S, 0.08, y * S));
+      pts.push(new THREE.Vector3(x * S, 0.065, y * S));
     });
     shape.closePath();
     pts.push(pts[0].clone());
@@ -279,20 +294,20 @@ const SensorFovMesh: React.FC<{
   const hasBleed = fov.bleedRooms.length > 0;
   const triggered = fov.avatarDetected;
   const baseColor = triggered
-    ? '#22d3ee'
+    ? '#0284C7'
     : hasBleed
-    ? '#f97316'
+    ? '#D97706'
     : device.category === 'camera'
-    ? '#fb923c'
-    : '#34d399';
+    ? '#EA580C'
+    : '#059669';
 
   return (
     <group>
-      <mesh geometry={shapeGeom} position={[0, 0.06, 0]}>
+      <mesh geometry={shapeGeom} position={[0, 0.05, 0]}>
         <meshBasicMaterial
           color={baseColor}
           transparent
-          opacity={triggered ? 0.42 : selected ? 0.34 : 0.22}
+          opacity={triggered ? 0.36 : selected ? 0.28 : 0.18}
           side={THREE.DoubleSide}
           depthWrite={false}
         />
@@ -304,7 +319,7 @@ const SensorFovMesh: React.FC<{
   );
 };
 
-/** 3D 智能家居设备模型 + 灯光/窗帘动态演练 */
+/** 3D 智能家居设备模型（清爽工业设计风格） */
 const SmartDeviceMesh3D: React.FC<{
   device: SmartDevice;
   selected: boolean;
@@ -346,21 +361,21 @@ const SmartDeviceMesh3D: React.FC<{
         onPointerDownDrag(e);
       }}
     >
-      {/* 选中高亮底圈 */}
+      {/* 选中靛蓝高亮底环 */}
       {selected && (
-        <mesh position={[0, -z * S + 0.09, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.26, 0.34, 32]} />
-          <meshBasicMaterial color="#38bdf8" side={THREE.DoubleSide} />
+        <mesh position={[0, -z * S + 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.24, 0.32, 32]} />
+          <meshBasicMaterial color="#2563EB" side={THREE.DoubleSide} />
         </mesh>
       )}
 
-      {/* 垂直定位参考线（连接到地面，方便 3D 空间感） */}
+      {/* 极细垂直投影标线 */}
       <mesh position={[0, (-z * S) / 2, 0]}>
-        <cylinderGeometry args={[0.005, 0.005, z * S, 6]} />
+        <cylinderGeometry args={[0.004, 0.004, z * S, 6]} />
         <meshBasicMaterial
-          color={selected ? '#38bdf8' : meta.color}
+          color={selected ? '#2563EB' : meta.color}
           transparent
-          opacity={selected ? 0.65 : 0.22}
+          opacity={selected ? 0.6 : 0.25}
         />
       </mesh>
 
@@ -369,54 +384,49 @@ const SmartDeviceMesh3D: React.FC<{
         <group>
           <mesh castShadow>
             <boxGeometry args={[0.26, 0.055, 0.16]} />
-            <meshStandardMaterial color="#1e293b" roughness={0.35} metalness={0.4} />
+            <meshStandardMaterial color="#1E293B" roughness={0.35} metalness={0.25} />
           </mesh>
-          {/* 天线 */}
           {[-0.09, -0.03, 0.03, 0.09].map((ax, idx) => (
             <mesh key={idx} position={[ax, 0.11, -0.05]}>
               <cylinderGeometry args={[0.008, 0.01, 0.18, 8]} />
               <meshStandardMaterial color="#334155" />
             </mesh>
           ))}
-          {/* 信号呼吸灯 */}
           <mesh position={[0, 0.03, 0.082]}>
             <boxGeometry args={[0.08, 0.012, 0.006]} />
-            <meshBasicMaterial color="#38bdf8" />
+            <meshBasicMaterial color="#38BDF8" />
           </mesh>
         </group>
       )}
 
-      {/* === 2. 智能网关 === */}
+      {/* === 2. 智能中枢网关 === */}
       {device.category === 'hub_gateway' && (
         <group>
           <mesh castShadow>
             <boxGeometry args={[0.16, 0.045, 0.16]} />
-            <meshStandardMaterial color="#312e81" roughness={0.3} metalness={0.3} />
+            <meshStandardMaterial color="#334155" roughness={0.3} metalness={0.2} />
           </mesh>
           <mesh position={[0, 0.026, 0]}>
-            <cylinderGeometry args={[0.04, 0.04, 0.006, 20]} />
-            <meshBasicMaterial color="#818cf8" />
+            <cylinderGeometry args={[0.036, 0.036, 0.006, 20]} />
+            <meshBasicMaterial color="#6366F1" />
           </mesh>
         </group>
       )}
 
-      {/* === 3. 毫米波雷达 / 红外人体传感器 === */}
+      {/* === 3. 毫米波雷达 / 红外传感器 === */}
       {(device.category === 'presence_sensor' ||
         device.category === 'pir_sensor') && (
         <group>
           <mesh castShadow>
             <cylinderGeometry args={[0.075, 0.075, 0.04, 24]} />
             <meshStandardMaterial
-              color={triggered ? '#06b6d4' : '#f1f5f9'}
-              emissive={triggered ? '#06b6d4' : '#000000'}
-              emissiveIntensity={triggered ? 0.6 : 0}
-              roughness={0.3}
+              color={triggered ? '#0284C7' : '#FFFFFF'}
+              roughness={0.25}
             />
           </mesh>
-          {/* 朝向箭头指示 (+X 方向) */}
           <mesh position={[0.11, 0, 0]} rotation={[0, 0, -Math.PI / 2]}>
-            <coneGeometry args={[0.03, 0.08, 12]} />
-            <meshBasicMaterial color={triggered ? '#22d3ee' : '#34d399'} />
+            <coneGeometry args={[0.028, 0.075, 12]} />
+            <meshBasicMaterial color={triggered ? '#0284C7' : '#059669'} />
           </mesh>
         </group>
       )}
@@ -426,11 +436,11 @@ const SmartDeviceMesh3D: React.FC<{
         <group>
           <mesh castShadow>
             <sphereGeometry args={[0.075, 20, 20]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.25} />
+            <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
           </mesh>
           <mesh position={[0.065, 0, 0]} rotation={[0, 0, -Math.PI / 2]}>
             <cylinderGeometry args={[0.032, 0.032, 0.03, 16]} />
-            <meshStandardMaterial color="#0f172a" roughness={0.1} metalness={0.8} />
+            <meshStandardMaterial color="#0F172A" roughness={0.1} metalness={0.7} />
           </mesh>
         </group>
       )}
@@ -439,11 +449,11 @@ const SmartDeviceMesh3D: React.FC<{
       {device.category === 'smart_light' && (
         <group>
           <mesh>
-            <cylinderGeometry args={[0.24, 0.26, 0.045, 28]} />
+            <cylinderGeometry args={[0.24, 0.26, 0.042, 28]} />
             <meshStandardMaterial
-              color={isLightOn ? lightColor : '#475569'}
+              color={isLightOn ? lightColor : '#CBD5E1'}
               emissive={isLightOn ? lightColor : '#000000'}
-              emissiveIntensity={isLightOn ? (effectiveBrightness / 100) * 1.4 : 0}
+              emissiveIntensity={isLightOn ? (effectiveBrightness / 100) * 1.15 : 0}
               roughness={0.25}
             />
           </mesh>
@@ -451,7 +461,7 @@ const SmartDeviceMesh3D: React.FC<{
             <pointLight
               position={[0, -0.22, 0]}
               color={lightColor}
-              intensity={(effectiveBrightness / 100) * 4.5}
+              intensity={(effectiveBrightness / 100) * 3.8}
               distance={6.5}
               decay={1.8}
             />
@@ -459,62 +469,79 @@ const SmartDeviceMesh3D: React.FC<{
         </group>
       )}
 
-      {/* === 6. 电动窗帘电机 + 动态开合帘布 === */}
-      {device.category === 'smart_curtain' && (() => {
-        const trackW = (device.specs.curtainWidthMm ?? 3000) * S;
-        const openRatio = Math.max(0.05, Math.min(1, device.specs.curtainOpenRatio ?? 0.7));
-        const panelW = (trackW / 2) * (1 - openRatio * 0.82);
-        const dropH = Math.max(1.8, z * S - 0.12);
-        return (
-          <group>
-            {/* 静音滑轨 */}
-            <mesh>
-              <boxGeometry args={[trackW, 0.045, 0.06]} />
-              <meshStandardMaterial color="#cbd5e1" metalness={0.6} roughness={0.3} />
-            </mesh>
-            {/* 左侧帘布 */}
-            <mesh position={[-trackW / 2 + panelW / 2, -dropH / 2, 0]} castShadow>
-              <boxGeometry args={[panelW, dropH, 0.05]} />
-              <meshStandardMaterial color="#a78bfa" transparent opacity={0.72} roughness={0.9} />
-            </mesh>
-            {/* 右侧帘布 */}
-            <mesh position={[trackW / 2 - panelW / 2, -dropH / 2, 0]} castShadow>
-              <boxGeometry args={[panelW, dropH, 0.05]} />
-              <meshStandardMaterial color="#a78bfa" transparent opacity={0.72} roughness={0.9} />
-            </mesh>
-          </group>
-        );
-      })()}
+      {/* === 6. 电动窗帘电机 + 高级亚麻色帘布 === */}
+      {device.category === 'smart_curtain' &&
+        (() => {
+          const trackW = (device.specs.curtainWidthMm ?? 3000) * S;
+          const openRatio = Math.max(
+            0.05,
+            Math.min(1, device.specs.curtainOpenRatio ?? 0.7)
+          );
+          const panelW = (trackW / 2) * (1 - openRatio * 0.82);
+          const dropH = Math.max(1.8, z * S - 0.12);
+          return (
+            <group>
+              <mesh>
+                <boxGeometry args={[trackW, 0.042, 0.055]} />
+                <meshStandardMaterial
+                  color="#64748B"
+                  metalness={0.5}
+                  roughness={0.35}
+                />
+              </mesh>
+              <mesh
+                position={[-trackW / 2 + panelW / 2, -dropH / 2, 0]}
+                castShadow
+              >
+                <boxGeometry args={[panelW, dropH, 0.048]} />
+                <meshStandardMaterial
+                  color="#D6CFC2"
+                  transparent
+                  opacity={0.86}
+                  roughness={0.92}
+                />
+              </mesh>
+              <mesh
+                position={[trackW / 2 - panelW / 2, -dropH / 2, 0]}
+                castShadow
+              >
+                <boxGeometry args={[panelW, dropH, 0.048]} />
+                <meshStandardMaterial
+                  color="#D6CFC2"
+                  transparent
+                  opacity={0.86}
+                  roughness={0.92}
+                />
+              </mesh>
+            </group>
+          );
+        })()}
 
       {/* === 7. 智能墙壁开关 === */}
       {device.category === 'smart_switch' && (
         <group>
           <mesh>
-            <boxGeometry args={[0.09, 0.09, 0.025]} />
-            <meshStandardMaterial color="#e2e8f0" roughness={0.2} />
+            <boxGeometry args={[0.09, 0.09, 0.024]} />
+            <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
           </mesh>
-          <mesh position={[0, 0, 0.015]}>
-            <boxGeometry args={[0.05, 0.01, 0.005]} />
-            <meshBasicMaterial color="#38bdf8" />
+          <mesh position={[0, 0, 0.014]}>
+            <boxGeometry args={[0.048, 0.008, 0.004]} />
+            <meshBasicMaterial color="#2563EB" />
           </mesh>
         </group>
       )}
 
-      {/* 选中时悬浮简洁标签 */}
+      {/* 选中或触发悬浮标注 */}
       {(selected || triggered) && (
-        <Html
-          position={[0, 0.35, 0]}
-          center
-          style={{ pointerEvents: 'none' }}
-        >
+        <Html position={[0, 0.36, 0]} center style={{ pointerEvents: 'none' }}>
           <div
-            className={`px-2 py-0.5 rounded text-[11px] font-medium whitespace-nowrap shadow-lg border ${
+            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap shadow-md border ${
               triggered
-                ? 'bg-cyan-950/90 border-cyan-400 text-cyan-200'
-                : 'bg-slate-900/90 border-sky-400/80 text-sky-100'
+                ? 'bg-blue-600 border-blue-700 text-white'
+                : 'bg-white border-blue-500/70 text-slate-900'
             }`}
           >
-            {triggered ? '⚡ 触发: ' : ''}
+            {triggered ? '触发联动 · ' : ''}
             {device.name}
           </div>
         </Html>
@@ -523,42 +550,39 @@ const SmartDeviceMesh3D: React.FC<{
   );
 };
 
-/** 可交互移动的虚拟人（用于联动触发测试） */
+/** 虚拟测试人员 */
 const VirtualAvatar3D: React.FC<{ position: [number, number] }> = ({
   position,
 }) => {
   const ringRef = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
     if (ringRef.current) {
-      const s = 1 + Math.sin(clock.getElapsedTime() * 4) * 0.12;
+      const s = 1 + Math.sin(clock.getElapsedTime() * 4) * 0.1;
       ringRef.current.scale.set(s, s, 1);
     }
   });
 
   return (
     <group position={[position[0] * S, 0, position[1] * S]}>
-      {/* 身体 */}
       <mesh position={[0, 0.72, 0]} castShadow>
         <capsuleGeometry args={[0.18, 0.78, 8, 16]} />
-        <meshStandardMaterial color="#38bdf8" roughness={0.35} />
+        <meshStandardMaterial color="#2563EB" roughness={0.35} />
       </mesh>
-      {/* 头部 */}
       <mesh position={[0, 1.48, 0]} castShadow>
         <sphereGeometry args={[0.17, 16, 16]} />
-        <meshStandardMaterial color="#e0f2fe" roughness={0.4} />
+        <meshStandardMaterial color="#F8FAFC" roughness={0.4} />
       </mesh>
-      {/* 脚底光环 */}
       <mesh
         ref={ringRef}
         position={[0, 0.04, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
       >
-        <ringGeometry args={[0.28, 0.38, 32]} />
-        <meshBasicMaterial color="#22d3ee" side={THREE.DoubleSide} />
+        <ringGeometry args={[0.28, 0.36, 32]} />
+        <meshBasicMaterial color="#2563EB" side={THREE.DoubleSide} />
       </mesh>
       <Html position={[0, 1.88, 0]} center style={{ pointerEvents: 'none' }}>
-        <div className="px-2 py-0.5 rounded-full bg-cyan-500/90 text-slate-950 text-[10px] font-bold whitespace-nowrap shadow">
-          测试人员 (WASD / 点击地板移动)
+        <div className="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-medium whitespace-nowrap shadow-md">
+          测试人员（WASD / 点击地面移动）
         </div>
       </Html>
     </group>
@@ -595,10 +619,9 @@ export const Scene3D: React.FC<Scene3DProps> = ({
   const centerX = (project.totalWidthMm / 2) * S;
   const centerZ = (project.totalDepthMm / 2) * S;
 
-  // WASD 键盘控制虚拟人走动
   useEffect(() => {
     if (!avatarEnabled) return;
-    const step = 280; // mm
+    const step = 280;
     const onKeyDown = (e: KeyboardEvent) => {
       if (
         document.activeElement &&
@@ -619,9 +642,13 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [avatarEnabled, project.totalWidthMm, project.totalDepthMm, setAvatarPosition]);
+  }, [
+    avatarEnabled,
+    project.totalWidthMm,
+    project.totalDepthMm,
+    setAvatarPosition,
+  ]);
 
-  // 计算哪些房间有传感器正被虚拟人触发（用于自动点亮同房间灯光）
   const triggeredRooms = useMemo(() => {
     const rooms = new Set<string>();
     if (!avatarEnabled) return rooms;
@@ -633,19 +660,28 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     return rooms;
   }, [avatarEnabled, project.devices, sensorResults]);
 
-  const ambientIntensity =
+  const isDarkScene = scenePreset === 'cinema' || scenePreset === 'night_walk';
+
+  const bgColor =
     scenePreset === 'day'
-      ? 1.25
+      ? '#EEF1F6'
       : scenePreset === 'home'
-      ? 0.8
+      ? '#E4E9F0'
+      : scenePreset === 'cinema'
+      ? '#1E293B'
+      : '#172033';
+
+  const hemiIntensity =
+    scenePreset === 'day'
+      ? 1.15
+      : scenePreset === 'home'
+      ? 0.78
       : scenePreset === 'cinema'
       ? 0.25
-      : scenePreset === 'night_walk'
-      ? 0.18
-      : 0.3;
+      : 0.18;
 
   const dirLightIntensity =
-    scenePreset === 'day' ? 1.25 : scenePreset === 'home' ? 0.72 : 0.15;
+    scenePreset === 'day' ? 1.15 : scenePreset === 'home' ? 0.65 : 0.14;
 
   const handleFloorClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
@@ -668,8 +704,14 @@ export const Scene3D: React.FC<Scene3DProps> = ({
     e.stopPropagation();
     const dev = project.devices.find((d) => d.id === draggingDeviceId);
     if (!dev) return;
-    const xMm = Math.max(0, Math.min(project.totalWidthMm, Math.round(e.point.x / S)));
-    const yMm = Math.max(0, Math.min(project.totalDepthMm, Math.round(e.point.z / S)));
+    const xMm = Math.max(
+      0,
+      Math.min(project.totalWidthMm, Math.round(e.point.x / S))
+    );
+    const yMm = Math.max(
+      0,
+      Math.min(project.totalDepthMm, Math.round(e.point.z / S))
+    );
     updateDevice(draggingDeviceId, {
       position: [xMm, yMm, dev.position[2]],
     });
@@ -677,46 +719,46 @@ export const Scene3D: React.FC<Scene3DProps> = ({
 
   return (
     <div
-      className="relative w-full h-full bg-slate-950"
+      className="relative w-full h-full bg-[#EEF1F6]"
       onPointerUp={() => setDraggingDeviceId(null)}
     >
       <Canvas
         shadows
         camera={{
-          position: [centerX + 5.8, 11.2, centerZ + 9.2],
-          fov: 42,
+          position: [centerX + 5.6, 11.4, centerZ + 9.0],
+          fov: 40,
           near: 0.1,
           far: 100,
         }}
       >
-        <color
-          attach="background"
-          args={[scenePreset === 'day' ? '#131c2e' : '#090e1a']}
-        />
+        <color attach="background" args={[bgColor]} />
 
-        {/* 环境光与太阳方向光 */}
-        <ambientLight intensity={ambientIntensity} />
+        {/* 半球工作室柔光 + 主太阳光 */}
+        <hemisphereLight
+          args={['#FFFFFF', isDarkScene ? '#1E293B' : '#CBD5E1', hemiIntensity]}
+        />
         <directionalLight
-          position={[centerX + 6, 14, centerZ - 4]}
+          position={[centerX + 7, 15, centerZ - 5]}
           intensity={dirLightIntensity}
           castShadow
           shadow-mapSize={[1024, 1024]}
+          shadow-bias={-0.0005}
         />
 
-        {/* 无限网格参考地面 */}
+        {/* 建筑沙盘网格底板 */}
         <Grid
           position={[centerX, -0.01, centerZ]}
-          args={[30, 30]}
+          args={[32, 32]}
           cellSize={0.5}
           cellThickness={0.5}
-          cellColor="#1e293b"
+          cellColor={isDarkScene ? '#334155' : '#DCE3EC'}
           sectionSize={2}
-          sectionThickness={1}
-          sectionColor="#334155"
+          sectionThickness={0.9}
+          sectionColor={isDarkScene ? '#475569' : '#CBD5E1'}
           fadeDistance={28}
         />
 
-        {/* 交互拾取隐形平面（用于点击放置、拖拽设备、移动虚拟人） */}
+        {/* 交互拾取平面 */}
         <mesh
           position={[centerX, 0.002, centerZ]}
           rotation={[-Math.PI / 2, 0, 0]}
@@ -728,36 +770,31 @@ export const Scene3D: React.FC<Scene3DProps> = ({
           <meshBasicMaterial visible={false} />
         </mesh>
 
-        {/* 房间地板 */}
         {project.rooms.map((room) => (
           <RoomFloorMesh
             key={room.id}
             room={room}
             showLabel={showRoomLabels}
+            isDarkScene={isDarkScene}
           />
         ))}
 
-        {/* Wi-Fi / Zigbee 热力图 */}
         {showWifiHeatmap && <WifiHeatmapPlane wifiResult={wifiResult} />}
 
-        {/* 传感器 3D 视场扇区 */}
         {showSensorFov &&
-          project.devices
-            .filter(isSensorDevice)
-            .map((dev) => {
-              const fov = sensorResults[dev.id];
-              if (!fov) return null;
-              return (
-                <SensorFovMesh
-                  key={dev.id}
-                  device={dev}
-                  fov={fov}
-                  selected={selectedDeviceId === dev.id}
-                />
-              );
-            })}
+          project.devices.filter(isSensorDevice).map((dev) => {
+            const fov = sensorResults[dev.id];
+            if (!fov) return null;
+            return (
+              <SensorFovMesh
+                key={dev.id}
+                device={dev}
+                fov={fov}
+                selected={selectedDeviceId === dev.id}
+              />
+            );
+          })}
 
-        {/* 3D 墙体与门窗 */}
         {project.walls.map((wall) => (
           <WallMesh3D
             key={wall.id}
@@ -769,7 +806,6 @@ export const Scene3D: React.FC<Scene3DProps> = ({
           />
         ))}
 
-        {/* 3D 智能家居设备 */}
         {project.devices.map((dev) => {
           const triggered = Boolean(sensorResults[dev.id]?.avatarDetected);
           const autoBoost =
@@ -792,15 +828,14 @@ export const Scene3D: React.FC<Scene3DProps> = ({
           );
         })}
 
-        {/* 虚拟测试人员 */}
         {avatarEnabled && <VirtualAvatar3D position={avatarPosition} />}
 
         <ContactShadows
           position={[centerX, 0.001, centerZ]}
-          opacity={0.35}
+          opacity={isDarkScene ? 0.45 : 0.25}
           scale={18}
-          blur={1.8}
-          far={4}
+          blur={2.2}
+          far={4.5}
         />
 
         <OrbitControls
@@ -813,20 +848,21 @@ export const Scene3D: React.FC<Scene3DProps> = ({
         />
       </Canvas>
 
-      {/* 左下角交互提示条 */}
-      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 text-[11px] text-slate-300 bg-slate-900/80 border border-slate-700/70 backdrop-blur-md px-3 py-1.5 rounded-lg">
+      {/* 左上角轻量交互引导（不与底部悬浮控制岛重叠） */}
+      <div className="pointer-events-none absolute top-3.5 left-3.5 z-10">
         {activeTool === 'place_device' && placingCatalogItem ? (
-          <span className="text-sky-300 font-medium">
-            点击 3D 地板放置「{placingCatalogItem.name}」（ESC 取消）
-          </span>
+          <div className="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-medium shadow-md">
+            点击空间地板放置「{placingCatalogItem.name}」（按 ESC 取消）
+          </div>
         ) : avatarEnabled ? (
-          <span className="text-cyan-300 font-medium">
-            虚拟人演练中：点击任意地面或按 WASD 移动，实时测试传感器与灯光联动
-          </span>
+          <div className="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-medium shadow-md">
+            走动演练中：点击地板或按 WASD 移动，实时触发雷达与灯光联动
+          </div>
         ) : (
-          <span>
-            左键旋转 · 右键平移 · 滚轮缩放 · <b>按住设备可直接拖动位置</b>
-          </span>
+          <div className="px-3 py-1.5 rounded-xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] text-[11px] text-slate-600">
+            左键旋转 · 右键平移 · 滚轮缩放 ·{' '}
+            <span className="font-medium text-slate-900">按住设备可直接拖动</span>
+          </div>
         )}
       </div>
     </div>

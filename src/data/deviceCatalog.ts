@@ -11,16 +11,16 @@ export interface CatalogItem {
 
 export const CATEGORY_META: Record<
   DeviceCategory,
-  { label: string; color: string; short: string }
+  { label: string; color: string; bgSoft: string; short: string }
 > = {
-  wifi_router: { label: '路由 / AP 面板', color: '#38bdf8', short: '网络' },
-  hub_gateway: { label: '智能中枢网关', color: '#818cf8', short: '网关' },
-  presence_sensor: { label: '毫米波存在传感器', color: '#34d399', short: '存在' },
-  pir_sensor: { label: '红外人体传感器', color: '#a3e635', short: '人体' },
-  camera: { label: '安防摄像头', color: '#fb923c', short: '安防' },
-  smart_light: { label: '智能照明灯具', color: '#facc15', short: '照明' },
-  smart_curtain: { label: '电动窗帘电机', color: '#c084fc', short: '遮阳' },
-  smart_switch: { label: '智能墙壁开关', color: '#94a3b8', short: '开关' },
+  wifi_router: { label: '路由 / AP 面板', color: '#0284C7', bgSoft: '#E0F2FE', short: '网络' },
+  hub_gateway: { label: '智能中枢网关', color: '#4F46E5', bgSoft: '#EEF2FF', short: '网关' },
+  presence_sensor: { label: '毫米波存在传感器', color: '#059669', bgSoft: '#ECFDF5', short: '存在' },
+  pir_sensor: { label: '红外人体传感器', color: '#65A30D', bgSoft: '#F7FEE7', short: '人体' },
+  camera: { label: '安防摄像头', color: '#EA580C', bgSoft: '#FFF7ED', short: '安防' },
+  smart_light: { label: '智能照明灯具', color: '#D97706', bgSoft: '#FEF3C7', short: '照明' },
+  smart_curtain: { label: '电动窗帘电机', color: '#7C3AED', bgSoft: '#F5F3FF', short: '遮阳' },
+  smart_switch: { label: '智能墙壁开关', color: '#475569', bgSoft: '#F1F5F9', short: '开关' },
 };
 
 export const DEVICE_CATALOG: CatalogItem[] = [

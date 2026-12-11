@@ -41,18 +41,18 @@ function getCatIcon(cat: DeviceCategory) {
   switch (cat) {
     case 'wifi_router':
     case 'hub_gateway':
-      return <Router className="w-3.5 h-3.5" />;
+      return <Router className="w-4 h-4" />;
     case 'presence_sensor':
     case 'pir_sensor':
-      return <Radio className="w-3.5 h-3.5" />;
+      return <Radio className="w-4 h-4" />;
     case 'camera':
-      return <Camera className="w-3.5 h-3.5" />;
+      return <Camera className="w-4 h-4" />;
     case 'smart_light':
-      return <Lightbulb className="w-3.5 h-3.5" />;
+      return <Lightbulb className="w-4 h-4" />;
     case 'smart_curtain':
-      return <SlidersHorizontal className="w-3.5 h-3.5" />;
+      return <SlidersHorizontal className="w-4 h-4" />;
     case 'smart_switch':
-      return <ToggleLeft className="w-3.5 h-3.5" />;
+      return <ToggleLeft className="w-4 h-4" />;
   }
 }
 
@@ -90,61 +90,67 @@ export const LeftCatalog: React.FC<LeftCatalogProps> = ({ wifiResult }) => {
   };
 
   return (
-    <aside className="w-68 shrink-0 bg-slate-900/95 border-r border-slate-800 flex flex-col h-full overflow-hidden">
-      {/* 1. Wi-Fi 信号实时健康仪表盘 */}
-      <div className="p-3 border-b border-slate-800 bg-slate-950/60">
-        <div className="flex items-center justify-between mb-1.5">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
-            <Wifi className="w-3.5 h-3.5 text-emerald-400" />
+    <aside className="w-[268px] shrink-0 bg-white border-r border-slate-200 flex flex-col h-full overflow-hidden">
+      {/* 1. 无线覆盖评估（去嵌套边框，干净的水平仪表条） */}
+      <div className="px-4 py-3.5 border-b border-slate-100">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+            <Wifi className="w-3.5 h-3.5 text-blue-600" />
             <span>
-              {signalBand === 'zigbee' ? 'Zigbee 覆盖' : `${signalBand} Wi-Fi 覆盖`}
+              {signalBand === 'zigbee'
+                ? 'Zigbee 网络质量'
+                : `${signalBand} Wi-Fi 覆盖`}
             </span>
           </div>
-          <span className="text-[11px] font-mono text-slate-400">
-            均值 {wifiResult.stats.avgRssi} dBm
+          <span className="text-xs font-semibold tabular-nums text-slate-700">
+            {wifiResult.stats.avgRssi} dBm
           </span>
         </div>
 
-        {/* 覆盖占比色条 */}
-        <div className="h-2 w-full rounded-full overflow-hidden flex bg-slate-800 mb-1.5">
+        <div className="h-2 w-full rounded-full overflow-hidden flex bg-slate-100 mb-2">
           <div
             style={{ width: `${wifiResult.stats.excellentPct}%` }}
-            className="bg-emerald-400 transition-all duration-300"
-            title={`极佳 ${wifiResult.stats.excellentPct}%`}
+            className="bg-emerald-500 transition-all duration-300"
           />
           <div
             style={{ width: `${wifiResult.stats.goodPct}%` }}
             className="bg-amber-400 transition-all duration-300"
-            title={`良好 ${wifiResult.stats.goodPct}%`}
           />
           <div
             style={{ width: `${wifiResult.stats.weakPct}%` }}
             className="bg-rose-500 transition-all duration-300"
-            title={`弱信号死角 ${wifiResult.stats.weakPct}%`}
           />
         </div>
 
-        <div className="flex items-center justify-between text-[10px] text-slate-400">
-          <span className="text-emerald-400">
+        <div className="flex items-center justify-between text-[11px] tabular-nums text-slate-500">
+          <span className="flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             极佳 {wifiResult.stats.excellentPct}%
           </span>
-          <span className="text-amber-300">良好 {wifiResult.stats.goodPct}%</span>
-          <span className="text-rose-400">死角 {wifiResult.stats.weakPct}%</span>
+          <span className="flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+            良好 {wifiResult.stats.goodPct}%
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+            弱区 {wifiResult.stats.weakPct}%
+          </span>
         </div>
 
         {wifiResult.stats.worstRoom && wifiResult.stats.weakPct > 8 && (
-          <div className="mt-2 px-2 py-1 rounded bg-rose-500/10 border border-rose-500/25 text-[10px] text-rose-300">
-            最弱区域：<b>{wifiResult.stats.worstRoom}</b>（约{' '}
-            {wifiResult.stats.worstRoomAvg} dBm），可拖入 PoE AP 测试补盲
-          </div>
+          <p className="mt-2.5 text-[11px] leading-relaxed text-amber-800 bg-amber-50 rounded-lg px-2.5 py-1.5">
+            最弱区域为 <b>{wifiResult.stats.worstRoom}</b>（约{' '}
+            <span className="tabular-nums">{wifiResult.stats.worstRoomAvg}</span>{' '}
+            dBm），建议添加 PoE AP 补盲。
+          </p>
         )}
       </div>
 
-      {/* 2. 户型底图与画墙工具（随时可切到 2D 描图/纠偏） */}
-      <div className="p-3 border-b border-slate-800 space-y-2">
+      {/* 2. 户型描图与画墙工具（渐进式披露：2D 模式展开全部工具，3D 模式精简入口） */}
+      <div className="px-4 py-3 border-b border-slate-100 space-y-2.5">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            户型编辑与底图对照
+          <span className="text-xs font-semibold text-slate-800">
+            墙体与户型底图
           </span>
           {project.underlay.imageUrl && (
             <button
@@ -152,10 +158,10 @@ export const LeftCatalog: React.FC<LeftCatalogProps> = ({ wifiResult }) => {
                 if (viewMode !== '2d') setViewMode('2d');
                 updateUnderlay({ visible: !project.underlay.visible });
               }}
-              className={`text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 cursor-pointer ${
+              className={`text-[11px] font-medium px-2 py-0.5 rounded-md flex items-center gap-1 cursor-pointer transition ${
                 project.underlay.visible
-                  ? 'bg-sky-500/20 text-sky-300'
-                  : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-blue-50 text-blue-700'
+                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
               }`}
             >
               {project.underlay.visible ? (
@@ -163,16 +169,18 @@ export const LeftCatalog: React.FC<LeftCatalogProps> = ({ wifiResult }) => {
               ) : (
                 <EyeOff className="w-3 h-3" />
               )}
-              {project.underlay.visible ? '隐藏底图' : '显示原图'}
+              {project.underlay.visible ? '隐藏原图' : '对照原图'}
             </button>
           )}
         </div>
 
         {project.underlay.imageUrl && project.underlay.visible && (
-          <div className="space-y-1.5 p-2 rounded-lg bg-slate-950/70 border border-slate-800">
-            <div className="flex items-center justify-between text-[10px] text-slate-400">
-              <span>底图透明度</span>
-              <span>{Math.round(project.underlay.opacity * 100)}%</span>
+          <div className="space-y-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div className="flex items-center justify-between text-[11px] text-slate-600">
+              <span>底图不透明度</span>
+              <span className="tabular-nums font-medium text-slate-800">
+                {Math.round(project.underlay.opacity * 100)}%
+              </span>
             </div>
             <input
               type="range"
@@ -183,86 +191,85 @@ export const LeftCatalog: React.FC<LeftCatalogProps> = ({ wifiResult }) => {
               onChange={(e) =>
                 updateUnderlay({ opacity: parseFloat(e.target.value) })
               }
-              className="w-full accent-sky-500 h-1"
+              className="w-full"
             />
             <button
               onClick={() => {
                 setViewMode('2d');
                 setActiveTool('calibrate_scale');
               }}
-              className={`w-full py-1 rounded text-[11px] flex items-center justify-center gap-1 cursor-pointer ${
+              className={`w-full h-7 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition ${
                 activeTool === 'calibrate_scale'
-                  ? 'bg-amber-500 text-slate-950 font-semibold'
-                  : 'bg-slate-800 hover:bg-slate-700 text-amber-300'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <Ruler className="w-3 h-3" />
-              两点校准底图比例尺
+              <Ruler className="w-3.5 h-3.5" />
+              两点校准比例尺
             </button>
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => {
               setViewMode('2d');
               setActiveTool(activeTool === 'draw_wall' ? 'select' : 'draw_wall');
             }}
-            className={`py-1.5 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer border transition ${
+            className={`h-8 px-2.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer border transition ${
               activeTool === 'draw_wall'
-                ? 'bg-sky-500 text-slate-950 border-sky-400 font-semibold'
-                : 'bg-slate-800/80 border-slate-700 text-slate-200 hover:bg-slate-800'
+                ? 'bg-blue-600 text-white border-blue-600'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
           >
             <PenTool className="w-3.5 h-3.5" />
-            {activeTool === 'draw_wall' ? '正在画墙...' : '2D 绘制墙体'}
+            <span>{activeTool === 'draw_wall' ? '画墙中' : '绘制墙体'}</span>
           </button>
 
           <select
+            aria-label="绘制墙体材质"
             value={drawingWallMaterial}
             onChange={(e) =>
               setDrawingWallMaterial(e.target.value as WallMaterial)
             }
-            className="py-1.5 px-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 outline-none cursor-pointer"
+            className="h-8 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 outline-none focus:border-blue-500 cursor-pointer truncate"
           >
             {(Object.keys(WALL_MATERIALS) as WallMaterial[]).map((m) => (
               <option key={m} value={m}>
-                {WALL_MATERIALS[m].shortLabel} ({WALL_MATERIALS[m].attenuation5G}dB)
+                {WALL_MATERIALS[m].shortLabel} · {WALL_MATERIALS[m].attenuation5G}dB
               </option>
             ))}
           </select>
         </div>
       </div>
 
-      {/* 3. 智能家居真实设备库 */}
-      <div className="px-3 pt-2.5 pb-1.5 flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          智能设备库（点击放置）
-        </span>
-        <span className="text-[10px] text-slate-500">
-          已放 {project.devices.length} 台
+      {/* 3. 智能设备目录（极简清爽列表，去嵌套重边框） */}
+      <div className="px-4 pt-3.5 pb-2 flex items-center justify-between">
+        <span className="text-xs font-semibold text-slate-800">智能设备库</span>
+        <span className="text-[11px] tabular-nums text-slate-500">
+          已布置 {project.devices.length} 台
         </span>
       </div>
 
-      {/* 分类筛选 */}
-      <div className="px-3 pb-2 flex items-center gap-1">
-        {CAT_GROUPS.map((g) => (
-          <button
-            key={g.id}
-            onClick={() => setGroupFilter(g.id)}
-            className={`flex-1 py-1 rounded text-[11px] cursor-pointer transition ${
-              groupFilter === g.id
-                ? 'bg-slate-800 text-sky-300 font-medium'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {g.label}
-          </button>
-        ))}
+      <div className="px-4 pb-2.5">
+        <div className="flex items-center bg-slate-100 p-0.5 rounded-lg">
+          {CAT_GROUPS.map((g) => (
+            <button
+              key={g.id}
+              onClick={() => setGroupFilter(g.id)}
+              className={`flex-1 py-1 rounded-md text-[11px] font-medium cursor-pointer transition ${
+                groupFilter === g.id
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* 设备列表 */}
-      <div className="flex-1 overflow-y-auto px-3 pb-4 space-y-1.5">
+      <div className="flex-1 overflow-y-auto px-2 pb-4 divide-y divide-slate-100">
         {filteredCatalog.map((item) => {
           const meta = CATEGORY_META[item.category];
           const isPlacing =
@@ -272,45 +279,47 @@ export const LeftCatalog: React.FC<LeftCatalogProps> = ({ wifiResult }) => {
             <div
               key={item.catalogId}
               onClick={() => startPlacingDevice(item)}
-              className={`group p-2.5 rounded-xl border cursor-pointer transition ${
+              className={`group px-2.5 py-2.5 rounded-xl cursor-pointer transition ${
                 isPlacing
-                  ? 'bg-sky-500/15 border-sky-400 shadow-sm shadow-sky-500/20'
-                  : 'bg-slate-950/60 border-slate-800/90 hover:border-slate-600 hover:bg-slate-800/60'
+                  ? 'bg-blue-50 ring-1 ring-blue-500/40'
+                  : 'hover:bg-slate-50'
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <div
-                    className="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center"
+                    className="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center"
                     style={{
-                      backgroundColor: `${meta.color}1f`,
+                      backgroundColor: meta.bgSoft,
                       color: meta.color,
                     }}
                   >
                     {getCatIcon(item.category)}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-medium text-slate-100 truncate">
+                    <div className="text-xs font-semibold text-slate-900 truncate">
                       {item.name}
                     </div>
-                    <div className="text-[10px] text-slate-400 flex items-center gap-1.5">
+                    <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
                       <span>{item.specs.brand}</span>
-                      <span>·</span>
-                      <span className="text-amber-300 font-mono">
+                      <span className="text-slate-300">·</span>
+                      <span className="font-medium tabular-nums text-slate-700">
                         ¥{item.specs.priceCny}
                       </span>
                     </div>
                   </div>
                 </div>
+
                 <button
                   onClick={(e) => handleQuickAdd(e, item)}
-                  className="opacity-70 group-hover:opacity-100 p-1 rounded-md bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-slate-300 cursor-pointer transition"
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-blue-600 hover:bg-blue-50 cursor-pointer transition shrink-0"
                   title="快速添加到空间中心"
+                  aria-label={`添加 ${item.name}`}
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-4 h-4" />
                 </button>
               </div>
-              <p className="mt-1.5 text-[10px] leading-relaxed text-slate-400 line-clamp-2">
+              <p className="mt-1.5 pl-[42px] text-[11px] leading-relaxed text-slate-500 line-clamp-2">
                 {item.description}
               </p>
             </div>

@@ -28,7 +28,7 @@ export function createJinmao101Preset(): FloorplanProject {
       {
         id: 'room-balcony',
         name: '南向大阳台',
-        floorColor: '#334155',
+        floorColor: '#E5E9EE',
         polygon: [
           [220, 400],
           [6280, 400],
@@ -39,7 +39,7 @@ export function createJinmao101Preset(): FloorplanProject {
       {
         id: 'room-south-bed',
         name: '南次卧',
-        floorColor: '#3b3630',
+        floorColor: '#EFE8DC',
         polygon: [
           [220, 1580],
           [2950, 1580],
@@ -50,7 +50,7 @@ export function createJinmao101Preset(): FloorplanProject {
       {
         id: 'room-living',
         name: '客餐厅',
-        floorColor: '#2d3748',
+        floorColor: '#F3EFE8',
         polygon: [
           [2950, 1580],
           [6360, 1580],
@@ -67,7 +67,7 @@ export function createJinmao101Preset(): FloorplanProject {
       {
         id: 'room-master-bed',
         name: '主卧',
-        floorColor: '#3d3430',
+        floorColor: '#EDE4D5',
         polygon: [
           [6360, 930],
           [9580, 930],
@@ -78,7 +78,7 @@ export function createJinmao101Preset(): FloorplanProject {
       {
         id: 'room-master-bath',
         name: '主卫',
-        floorColor: '#253545',
+        floorColor: '#E1ECEF',
         ceilingHeight: 2450,
         polygon: [
           [6360, 5090],
@@ -90,7 +90,7 @@ export function createJinmao101Preset(): FloorplanProject {
       {
         id: 'room-north-bed',
         name: '北次卧',
-        floorColor: '#3b3630',
+        floorColor: '#EFE8DC',
         polygon: [
           [6080, 7140],
           [8900, 7140],
@@ -101,7 +101,7 @@ export function createJinmao101Preset(): FloorplanProject {
       {
         id: 'room-kitchen',
         name: '厨房',
-        floorColor: '#273444',
+        floorColor: '#E6EBEE',
         ceilingHeight: 2450,
         polygon: [
           [3220, 8380],
@@ -113,7 +113,7 @@ export function createJinmao101Preset(): FloorplanProject {
       {
         id: 'room-guest-bath',
         name: '客卫',
-        floorColor: '#253545',
+        floorColor: '#E1ECEF',
         ceilingHeight: 2450,
         polygon: [
           [1350, 8380],
@@ -247,7 +247,7 @@ export function createJinmao101Preset(): FloorplanProject {
         name: '客厅存在传感器 FP2',
         category: 'presence_sensor',
         roomName: '客餐厅',
-        position: [6150, 2200, 1850],
+        position: [6000, 2250, 1850],
         rotationDeg: 145,
         specs: {
           fovHorizontalDeg: 120,
@@ -347,7 +347,7 @@ export function createJinmao101Preset(): FloorplanProject {
         name: '主卧智能吸顶灯',
         category: 'smart_light',
         roomName: '主卧',
-        position: [7950, 3100, 2740],
+        position: [7950, 2500, 2740],
         rotationDeg: 0,
         specs: {
           lumens: 2800,
@@ -423,10 +423,10 @@ export function createCompact89Preset(): FloorplanProject {
       heightMm: 9400,
     },
     rooms: [
-      { id: 'r1', name: '客厅', floorColor: '#2d3748', polygon: [[200, 200], [4400, 200], [4400, 5600], [200, 5600]] },
-      { id: 'r2', name: '主卧', floorColor: '#3d3430', polygon: [[4400, 200], [8400, 200], [8400, 4400], [4400, 4400]] },
-      { id: 'r3', name: '次卧', floorColor: '#3b3630', polygon: [[4400, 4400], [8400, 4400], [8400, 9200], [4400, 9200]] },
-      { id: 'r4', name: '餐厅玄关', floorColor: '#2d3748', polygon: [[200, 5600], [4400, 5600], [4400, 9200], [200, 9200]] },
+      { id: 'r1', name: '客厅', floorColor: '#F3EFE8', polygon: [[200, 200], [4400, 200], [4400, 5600], [200, 5600]] },
+      { id: 'r2', name: '主卧', floorColor: '#EDE4D5', polygon: [[4400, 200], [8400, 200], [8400, 4400], [4400, 4400]] },
+      { id: 'r3', name: '次卧', floorColor: '#EFE8DC', polygon: [[4400, 4400], [8400, 4400], [8400, 9200], [4400, 9200]] },
+      { id: 'r4', name: '餐厅玄关', floorColor: '#F3EFE8', polygon: [[200, 5600], [4400, 5600], [4400, 9200], [200, 9200]] },
     ],
     walls: [
       { id: 'c-top', start: [200, 200], end: [8400, 200], thickness: 240, height: H, material: 'concrete_bearing' },

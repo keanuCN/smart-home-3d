@@ -26,8 +26,8 @@ export const WALL_MATERIALS: Record<WallMaterial, WallMaterialSpec> = {
     attenuation24G: 10.5,
     attenuation5G: 14.5,
     attenuation6G: 18.0,
-    color3D: '#475569',
-    color2D: '#0f172a',
+    color3D: '#94A3B8',
+    color2D: '#1E293B',
   },
   brick: {
     id: 'brick',
@@ -37,7 +37,7 @@ export const WALL_MATERIALS: Record<WallMaterial, WallMaterialSpec> = {
     attenuation24G: 6.5,
     attenuation5G: 9.5,
     attenuation6G: 12.5,
-    color3D: '#94a3b8',
+    color3D: '#CBD5E1',
     color2D: '#475569',
   },
   drywall: {
@@ -48,8 +48,8 @@ export const WALL_MATERIALS: Record<WallMaterial, WallMaterialSpec> = {
     attenuation24G: 2.5,
     attenuation5G: 3.8,
     attenuation6G: 5.0,
-    color3D: '#cbd5e1',
-    color2D: '#64748b',
+    color3D: '#E8ECF1',
+    color2D: '#64748B',
   },
   glass: {
     id: 'glass',
@@ -59,9 +59,9 @@ export const WALL_MATERIALS: Record<WallMaterial, WallMaterialSpec> = {
     attenuation24G: 2.0,
     attenuation5G: 2.8,
     attenuation6G: 3.8,
-    color3D: '#38bdf8',
-    color2D: '#0ea5e9',
-    opacity: 0.35,
+    color3D: '#7DD3FC',
+    color2D: '#0284C7',
+    opacity: 0.38,
   },
 };
 

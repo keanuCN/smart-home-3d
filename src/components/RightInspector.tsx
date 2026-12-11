@@ -5,6 +5,7 @@ import {
   ClipboardList,
   Download,
   Info,
+  MousePointerClick,
   Sliders,
   Trash2,
   Zap,
@@ -87,11 +88,25 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         d.specs.priceCny,
       ];
     });
-    rows.push(['合计', '', '', '', '', '', '', '', '', `${project.devices.length}台设备`, totalBudget]);
+    rows.push([
+      '合计',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      `${project.devices.length}台设备`,
+      totalBudget,
+    ]);
     const csv =
       '\uFEFF' +
       [header, ...rows]
-        .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        .map((r) =>
+          r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')
+        )
         .join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -103,131 +118,144 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   };
 
   return (
-    <aside className="w-76 shrink-0 bg-slate-900/95 border-l border-slate-800 flex flex-col h-full overflow-hidden">
-      {/* 顶部三标签 */}
-      <div className="grid grid-cols-3 border-b border-slate-800 bg-slate-950/60">
+    <aside className="w-[300px] shrink-0 bg-white border-l border-slate-200 flex flex-col h-full overflow-hidden">
+      {/* 顶部三标签：克制的下划线导航 */}
+      <div className="grid grid-cols-3 border-b border-slate-200 px-2">
         <button
           onClick={() => setRightTab('inspector')}
-          className={`py-2.5 text-xs font-medium flex items-center justify-center gap-1 cursor-pointer border-b-2 transition ${
+          className={`py-3 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer border-b-2 transition ${
             rightTab === 'inspector'
-              ? 'border-sky-400 text-sky-300'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
+              ? 'border-blue-600 text-blue-700 font-semibold'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <Sliders className="w-3.5 h-3.5" />
-          属性
+          <span>属性</span>
         </button>
         <button
           onClick={() => setRightTab('wiring')}
-          className={`py-2.5 text-xs font-medium flex items-center justify-center gap-1 cursor-pointer border-b-2 transition ${
+          className={`py-3 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer border-b-2 transition ${
             rightTab === 'wiring'
-              ? 'border-amber-400 text-amber-300'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
+              ? 'border-blue-600 text-blue-700 font-semibold'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <Zap className="w-3.5 h-3.5" />
-          避坑诊断
+          <span>诊断</span>
           {criticalAndWarnCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+            <span className="px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold tabular-nums">
               {criticalAndWarnCount}
             </span>
           )}
         </button>
         <button
           onClick={() => setRightTab('bom')}
-          className={`py-2.5 text-xs font-medium flex items-center justify-center gap-1 cursor-pointer border-b-2 transition ${
+          className={`py-3 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer border-b-2 transition ${
             rightTab === 'bom'
-              ? 'border-emerald-400 text-emerald-300'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
+              ? 'border-blue-600 text-blue-700 font-semibold'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <ClipboardList className="w-3.5 h-3.5" />
-          BOM清单
+          <span>清单</span>
         </button>
       </div>
 
       {/* === TAB 1: 属性检查器 === */}
       {rightTab === 'inspector' && (
-        <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 space-y-5">
           {selectedDevice ? (
             <>
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
                 <div>
                   <span
-                    className="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold mb-1"
+                    className="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold mb-1.5"
                     style={{
-                      backgroundColor: `${CATEGORY_META[selectedDevice.category].color}22`,
+                      backgroundColor:
+                        CATEGORY_META[selectedDevice.category].bgSoft,
                       color: CATEGORY_META[selectedDevice.category].color,
                     }}
                   >
                     {CATEGORY_META[selectedDevice.category].label}
                   </span>
-                  <div className="text-[11px] text-slate-400">
-                    {selectedDevice.specs.brand} · {selectedDevice.specs.modelName} ·{' '}
-                    <span className="text-amber-300">
+                  <div className="text-xs text-slate-500">
+                    {selectedDevice.specs.brand} · {selectedDevice.specs.modelName}{' '}
+                    ·{' '}
+                    <span className="font-semibold tabular-nums text-slate-800">
                       ¥{selectedDevice.specs.priceCny}
                     </span>
                   </div>
                 </div>
                 <button
                   onClick={() => deleteDevice(selectedDevice.id)}
-                  className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer transition"
                   title="删除设备"
+                  aria-label="删除设备"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* 名称 */}
-              <div className="space-y-1">
-                <label className="text-[11px] text-slate-400">设备名称</label>
+              {/* 基础名称 */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-700">
+                  设备名称
+                </label>
                 <input
                   value={selectedDevice.name}
                   onChange={(e) =>
                     updateDevice(selectedDevice.id, { name: e.target.value })
                   }
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 outline-none focus:border-sky-500"
+                  className="w-full h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition"
                 />
               </div>
 
-              {/* 3D 坐标与高度 */}
-              <div className="space-y-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-                <div className="flex items-center justify-between text-[11px] text-slate-300 font-medium">
-                  <span>空间定位 (mm)</span>
-                  <span className="text-[10px] text-sky-400">
-                    所在：{selectedDevice.roomName ?? '全屋'}
+              {/* 空间定位 */}
+              <div className="space-y-2.5 pt-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-800">
+                    空间坐标 (mm)
+                  </span>
+                  <span className="text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
+                    {selectedDevice.roomName ?? '全屋'}
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(['X', 'Y', '高度Z'] as const).map((axis, idx) => (
+                <div className="grid grid-cols-3 gap-2">
+                  {(['X 轴', 'Y 轴', '高度 Z'] as const).map((axis, idx) => (
                     <div key={axis}>
-                      <div className="text-[10px] text-slate-500 mb-0.5">{axis}</div>
+                      <div className="text-[11px] text-slate-500 mb-1">
+                        {axis}
+                      </div>
                       <input
                         type="number"
                         step={50}
                         value={selectedDevice.position[idx]}
                         onChange={(e) => {
                           const val = Number(e.target.value) || 0;
-                          const next: [number, number, number] = [
-                            ...selectedDevice.position,
-                          ] as [number, number, number];
+                          const next = [...selectedDevice.position] as [
+                            number,
+                            number,
+                            number,
+                          ];
                           next[idx] = val;
                           updateDevice(selectedDevice.id, { position: next });
                         }}
-                        className="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-100"
+                        className="w-full h-8 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs tabular-nums text-slate-900 outline-none focus:bg-white focus:border-blue-500"
                       />
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* 路由器/网关参数 */}
+              {/* 路由器 / 网关发射参数 */}
               {(selectedDevice.category === 'wifi_router' ||
                 selectedDevice.category === 'hub_gateway') && (
-                <div className="space-y-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-300">发射功率 (Tx Power)</span>
-                    <span className="font-mono text-sky-300">
+                <div className="space-y-2.5 pt-3 border-t border-slate-100">
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="font-semibold text-slate-800">
+                      发射功率 (Tx Power)
+                    </span>
+                    <span className="tabular-nums font-semibold text-blue-600">
                       {selectedDevice.specs.txPowerDbm ?? 22} dBm
                     </span>
                   </div>
@@ -242,123 +270,135 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         txPowerDbm: Number(e.target.value),
                       })
                     }
-                    className="w-full accent-sky-400"
+                    className="w-full"
                   />
-                  <p className="text-[10px] text-slate-500">
-                    提示：拖动路由器观察混凝土剪力墙背后的 5GHz 衰减变化
+                  <p className="text-[11px] text-slate-500 leading-relaxed">
+                    拖动路由器位置可实时查看承重剪力墙对 5GHz 信号的衰减影响。
                   </p>
                 </div>
               )}
 
-              {/* 传感器 / 摄像头视场参数 */}
-              {isSensorDevice(selectedDevice) && (() => {
-                const fov = sensorResults[selectedDevice.id];
-                return (
-                  <div className="space-y-3 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-slate-300">水平朝向角度</span>
-                        <span className="font-mono text-emerald-300">
-                          {selectedDevice.rotationDeg}°
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={360}
-                        step={5}
-                        value={selectedDevice.rotationDeg}
-                        onChange={(e) =>
-                          updateDevice(selectedDevice.id, {
-                            rotationDeg: Number(e.target.value),
-                          })
-                        }
-                        className="w-full accent-emerald-400"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-slate-300">有效探测距离</span>
-                        <span className="font-mono text-emerald-300">
-                          {((selectedDevice.specs.maxRangeMm ?? 5000) / 1000).toFixed(1)} m
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={1500}
-                        max={9000}
-                        step={200}
-                        value={selectedDevice.specs.maxRangeMm ?? 5000}
-                        onChange={(e) =>
-                          updateDeviceSpecs(selectedDevice.id, {
-                            maxRangeMm: Number(e.target.value),
-                          })
-                        }
-                        className="w-full accent-emerald-400"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-slate-300">水平视场角 (FOV)</span>
-                        <span className="font-mono text-emerald-300">
-                          {selectedDevice.specs.fovHorizontalDeg ?? 120}°
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={30}
-                        max={360}
-                        step={10}
-                        value={selectedDevice.specs.fovHorizontalDeg ?? 120}
-                        onChange={(e) =>
-                          updateDeviceSpecs(selectedDevice.id, {
-                            fovHorizontalDeg: Number(e.target.value),
-                          })
-                        }
-                        className="w-full accent-emerald-400"
-                      />
-                    </div>
-
-                    {fov && fov.bleedRooms.length > 0 && (
-                      <div className="p-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[11px] text-amber-200 flex items-start gap-1.5">
-                        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                        <div>
-                          <b>跨区误触预警</b>：波束穿门扫入「
-                          {fov.bleedRooms.join('、')}」，建议旋转角度或缩短探测半径。
+              {/* 传感器 / 摄像头参数 */}
+              {isSensorDevice(selectedDevice) &&
+                (() => {
+                  const fov = sensorResults[selectedDevice.id];
+                  return (
+                    <div className="space-y-4 pt-3 border-t border-slate-100">
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between text-xs">
+                          <span className="font-medium text-slate-700">
+                            水平朝向角度
+                          </span>
+                          <span className="tabular-nums font-semibold text-slate-900">
+                            {selectedDevice.rotationDeg}°
+                          </span>
                         </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={360}
+                          step={5}
+                          value={selectedDevice.rotationDeg}
+                          onChange={(e) =>
+                            updateDevice(selectedDevice.id, {
+                              rotationDeg: Number(e.target.value),
+                            })
+                          }
+                          className="w-full"
+                        />
                       </div>
-                    )}
-                  </div>
-                );
-              })()}
 
-              {/* 灯光参数 */}
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between text-xs">
+                          <span className="font-medium text-slate-700">
+                            有效探测距离
+                          </span>
+                          <span className="tabular-nums font-semibold text-slate-900">
+                            {(
+                              (selectedDevice.specs.maxRangeMm ?? 5000) / 1000
+                            ).toFixed(1)}{' '}
+                            m
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={1500}
+                          max={9000}
+                          step={200}
+                          value={selectedDevice.specs.maxRangeMm ?? 5000}
+                          onChange={(e) =>
+                            updateDeviceSpecs(selectedDevice.id, {
+                              maxRangeMm: Number(e.target.value),
+                            })
+                          }
+                          className="w-full"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between text-xs">
+                          <span className="font-medium text-slate-700">
+                            水平视场角 (FOV)
+                          </span>
+                          <span className="tabular-nums font-semibold text-slate-900">
+                            {selectedDevice.specs.fovHorizontalDeg ?? 120}°
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={30}
+                          max={360}
+                          step={10}
+                          value={selectedDevice.specs.fovHorizontalDeg ?? 120}
+                          onChange={(e) =>
+                            updateDeviceSpecs(selectedDevice.id, {
+                              fovHorizontalDeg: Number(e.target.value),
+                            })
+                          }
+                          className="w-full"
+                        />
+                      </div>
+
+                      {fov && fov.bleedRooms.length > 0 && (
+                        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+                          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                          <div className="leading-relaxed">
+                            <b>跨区误触预警</b>：探测波束穿门扫入「
+                            {fov.bleedRooms.join('、')}」，建议旋转角度或缩短探测半径。
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
+              {/* 照明参数 */}
               {selectedDevice.category === 'smart_light' && (
-                <div className="space-y-3 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+                <div className="space-y-4 pt-3 border-t border-slate-100">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-300">灯具开关</span>
+                    <span className="text-xs font-semibold text-slate-800">
+                      灯具电源
+                    </span>
                     <button
                       onClick={() =>
                         updateDeviceSpecs(selectedDevice.id, {
                           isOn: !selectedDevice.specs.isOn,
                         })
                       }
-                      className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer ${
+                      className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition ${
                         selectedDevice.specs.isOn
-                          ? 'bg-amber-400 text-slate-950'
-                          : 'bg-slate-800 text-slate-400'
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
-                      {selectedDevice.specs.isOn ? '已开启' : '已关闭'}
+                      {selectedDevice.specs.isOn ? '开启' : '关闭'}
                     </button>
                   </div>
 
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-300">亮度</span>
-                      <span className="font-mono text-amber-300">
+                      <span className="font-medium text-slate-700">亮度</span>
+                      <span className="tabular-nums font-semibold text-slate-900">
                         {selectedDevice.specs.brightness ?? 80}%
                       </span>
                     </div>
@@ -373,16 +413,16 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                           isOn: Number(e.target.value) > 0,
                         })
                       }
-                      className="w-full accent-amber-400"
+                      className="w-full"
                     />
                   </div>
 
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex justify-between text-xs items-center">
-                      <span className="text-slate-300">色温</span>
-                      <span className="flex items-center gap-1.5 font-mono text-slate-200">
+                      <span className="font-medium text-slate-700">色温</span>
+                      <span className="flex items-center gap-1.5 tabular-nums font-semibold text-slate-900">
                         <span
-                          className="w-3 h-3 rounded-full border border-white/30"
+                          className="w-3.5 h-3.5 rounded-full border border-slate-300"
                           style={{
                             backgroundColor: kelvinToHex(
                               selectedDevice.specs.colorTempK ?? 4000
@@ -403,7 +443,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                           colorTempK: Number(e.target.value),
                         })
                       }
-                      className="w-full accent-amber-300"
+                      className="w-full"
                     />
                   </div>
                 </div>
@@ -411,12 +451,17 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
               {/* 电动窗帘参数 */}
               {selectedDevice.category === 'smart_curtain' && (
-                <div className="space-y-3 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="space-y-1">
+                <div className="space-y-4 pt-3 border-t border-slate-100">
+                  <div className="space-y-1.5">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-300">窗帘开合比例</span>
-                      <span className="font-mono text-purple-300">
-                        {Math.round((selectedDevice.specs.curtainOpenRatio ?? 0.7) * 100)}%
+                      <span className="font-medium text-slate-700">
+                        窗帘开合比例
+                      </span>
+                      <span className="tabular-nums font-semibold text-slate-900">
+                        {Math.round(
+                          (selectedDevice.specs.curtainOpenRatio ?? 0.7) * 100
+                        )}
+                        %
                       </span>
                     </div>
                     <input
@@ -430,14 +475,20 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                           curtainOpenRatio: Number(e.target.value),
                         })
                       }
-                      className="w-full accent-purple-400"
+                      className="w-full"
                     />
                   </div>
-                  <div className="space-y-1">
+
+                  <div className="space-y-1.5">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-300">滑轨长度</span>
-                      <span className="font-mono text-purple-300">
-                        {((selectedDevice.specs.curtainWidthMm ?? 3000) / 1000).toFixed(1)} m
+                      <span className="font-medium text-slate-700">
+                        滑轨长度
+                      </span>
+                      <span className="tabular-nums font-semibold text-slate-900">
+                        {(
+                          (selectedDevice.specs.curtainWidthMm ?? 3000) / 1000
+                        ).toFixed(1)}{' '}
+                        m
                       </span>
                     </div>
                     <input
@@ -451,68 +502,70 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                           curtainWidthMm: Number(e.target.value),
                         })
                       }
-                      className="w-full accent-purple-400"
+                      className="w-full"
                     />
                   </div>
                 </div>
               )}
             </>
           ) : selectedWall ? (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="space-y-5">
+              <div className="flex items-start justify-between pb-3 border-b border-slate-100">
                 <div>
-                  <div className="text-xs font-semibold text-slate-100">
+                  <div className="text-sm font-semibold text-slate-900">
                     墙体结构属性
                   </div>
-                  <div className="text-[10px] text-slate-400">
-                    修改材质将实时改变 Wi-Fi 穿墙衰减热力图
+                  <div className="text-xs text-slate-500 mt-0.5">
+                    修改材质将实时重新计算 Wi-Fi 穿墙损耗
                   </div>
                 </div>
                 <button
                   onClick={() => deleteWall(selectedWall.id)}
-                  className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
                   title="删除墙体"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[11px] text-slate-400">
-                  墙体材质与 5GHz 射频衰减
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-slate-800">
+                  墙体材质（5GHz 射频衰减）
                 </label>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {(Object.keys(WALL_MATERIALS) as WallMaterial[]).map((matKey) => {
-                    const m = WALL_MATERIALS[matKey];
-                    const active = selectedWall.material === matKey;
-                    return (
-                      <button
-                        key={matKey}
-                        onClick={() =>
-                          updateWall(selectedWall.id, {
-                            material: matKey,
-                            thickness: m.defaultThickness,
-                          })
-                        }
-                        className={`p-2 rounded-lg border text-left flex items-center justify-between cursor-pointer transition ${
-                          active
-                            ? 'bg-sky-500/15 border-sky-400 text-sky-200'
-                            : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600'
-                        }`}
-                      >
-                        <span className="text-xs font-medium">{m.label}</span>
-                        <span className="text-[10px] font-mono text-slate-400">
-                          -{m.attenuation5G} dB
-                        </span>
-                      </button>
-                    );
-                  })}
+                <div className="space-y-1.5">
+                  {(Object.keys(WALL_MATERIALS) as WallMaterial[]).map(
+                    (matKey) => {
+                      const m = WALL_MATERIALS[matKey];
+                      const active = selectedWall.material === matKey;
+                      return (
+                        <button
+                          key={matKey}
+                          onClick={() =>
+                            updateWall(selectedWall.id, {
+                              material: matKey,
+                              thickness: m.defaultThickness,
+                            })
+                          }
+                          className={`w-full px-3 py-2.5 rounded-xl border text-left flex items-center justify-between cursor-pointer transition ${
+                            active
+                              ? 'bg-blue-50 border-blue-500 text-blue-800'
+                              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <span className="text-xs font-medium">{m.label}</span>
+                          <span className="text-xs tabular-nums text-slate-500">
+                            -{m.attenuation5G} dB
+                          </span>
+                        </button>
+                      );
+                    }
+                  )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
                 <div>
-                  <label className="text-[10px] text-slate-400">墙厚 (mm)</label>
+                  <label className="text-xs text-slate-600">墙厚 (mm)</label>
                   <input
                     type="number"
                     step={20}
@@ -522,11 +575,11 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         thickness: Math.max(40, Number(e.target.value) || 120),
                       })
                     }
-                    className="mt-1 w-full px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100"
+                    className="mt-1 w-full h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs tabular-nums text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-400">层高 (mm)</label>
+                  <label className="text-xs text-slate-600">层高 (mm)</label>
                   <input
                     type="number"
                     step={100}
@@ -536,59 +589,66 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         height: Math.max(1000, Number(e.target.value) || 2800),
                       })
                     }
-                    className="mt-1 w-full px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100"
+                    className="mt-1 w-full h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs tabular-nums text-slate-900"
                   />
                 </div>
               </div>
             </div>
           ) : (
-            <div className="py-10 text-center space-y-2">
-              <div className="text-xs text-slate-300 font-medium">
-                点击任意 3D 设备或墙体以编辑属性
+            <div className="py-12 px-4 text-center flex flex-col items-center">
+              <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                <MousePointerClick className="w-5 h-5" />
               </div>
-              <p className="text-[11px] text-slate-500 leading-relaxed px-3">
-                试试选中客厅主路由并拖动位置，或点击主卫下方的深灰承重墙切换材质，观察 5GHz 热力图与雷达视场的实时响应。
+              <div className="text-xs font-semibold text-slate-800">
+                选中画布中的设备或墙体
+              </div>
+              <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">
+                可直接拖动路由器调整 5G 覆盖，旋转毫米波雷达避开邻屋误触，或点击承重墙修改材质衰减。
               </p>
             </div>
           )}
         </div>
       )}
 
-      {/* === TAB 2: 水电改造与避坑自动诊断 === */}
+      {/* === TAB 2: 水电与仿真避坑诊断 === */}
       {rightTab === 'wiring' && (
-        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+        <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
           {wiringChecks.length === 0 ? (
-            <div className="py-10 text-center text-emerald-400 flex flex-col items-center gap-2">
-              <CheckCircle2 className="w-7 h-7" />
-              <span className="text-xs">当前全屋方案未发现水电或信号隐患</span>
+            <div className="py-12 text-center text-emerald-700 flex flex-col items-center gap-2">
+              <CheckCircle2 className="w-8 h-8 text-emerald-500" />
+              <span className="text-xs font-medium">
+                当前全屋方案未发现水电或信号隐患
+              </span>
             </div>
           ) : (
             wiringChecks.map((item) => {
               const style =
                 item.severity === 'critical'
-                  ? 'bg-rose-500/10 border-rose-500/35 text-rose-200'
+                  ? 'bg-rose-50 border-rose-200 text-rose-950'
                   : item.severity === 'warning'
-                  ? 'bg-amber-500/10 border-amber-500/35 text-amber-200'
-                  : 'bg-sky-500/10 border-sky-500/30 text-sky-200';
+                  ? 'bg-amber-50 border-amber-200 text-amber-950'
+                  : 'bg-slate-50 border-slate-200 text-slate-800';
               return (
                 <div
                   key={item.id}
                   onClick={() => {
                     if (item.deviceId) selectDevice(item.deviceId);
                   }}
-                  className={`p-2.5 rounded-xl border ${style} ${
-                    item.deviceId ? 'cursor-pointer hover:brightness-110' : ''
+                  className={`p-3 rounded-xl border ${style} ${
+                    item.deviceId
+                      ? 'cursor-pointer hover:shadow-xs transition'
+                      : ''
                   }`}
                 >
-                  <div className="flex items-start gap-1.5">
+                  <div className="flex items-start gap-2">
                     {item.severity === 'info' ? (
-                      <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-sky-400" />
+                      <Info className="w-4 h-4 shrink-0 mt-0.5 text-blue-600" />
                     ) : (
                       <AlertTriangle
-                        className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
+                        className={`w-4 h-4 shrink-0 mt-0.5 ${
                           item.severity === 'critical'
-                            ? 'text-rose-400'
-                            : 'text-amber-400'
+                            ? 'text-rose-600'
+                            : 'text-amber-600'
                         }`}
                       />
                     )}
@@ -596,7 +656,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                       <div className="text-xs font-semibold leading-snug">
                         {item.title}
                       </div>
-                      <p className="mt-1 text-[10px] leading-relaxed opacity-85">
+                      <p className="mt-1 text-[11px] leading-relaxed opacity-85">
                         {item.detail}
                       </p>
                     </div>
@@ -608,49 +668,54 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         </div>
       )}
 
-      {/* === TAB 3: BOM 设备清单与预算 === */}
+      {/* === TAB 3: BOM 清单与预算 === */}
       {rightTab === 'bom' && (
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="p-3 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between">
+          <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <div>
-              <div className="text-[10px] text-slate-400">
-                预估智能硬件总预算 ({project.devices.length} 台)
+              <div className="text-[11px] text-slate-500">
+                预估硬件总预算（{project.devices.length} 台）
               </div>
-              <div className="text-lg font-bold font-mono text-emerald-400">
+              <div className="text-xl font-bold tabular-nums text-slate-900 mt-0.5">
                 ¥ {totalBudget.toLocaleString()}
               </div>
             </div>
             <button
               onClick={handleExportBomCsv}
-              className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1 cursor-pointer"
+              className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer transition"
             >
               <Download className="w-3.5 h-3.5" />
               导出 CSV
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
+          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 px-2 py-1">
             {project.devices.map((dev) => {
               const meta = CATEGORY_META[dev.category];
               return (
                 <div
                   key={dev.id}
                   onClick={() => selectDevice(dev.id)}
-                  className="p-2 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-slate-600 cursor-pointer flex items-center justify-between gap-2"
+                  className="px-2.5 py-2.5 rounded-lg hover:bg-slate-50 cursor-pointer flex items-center justify-between gap-2 transition"
                 >
                   <div className="min-w-0">
-                    <div className="text-xs font-medium text-slate-100 truncate">
+                    <div className="text-xs font-medium text-slate-900 truncate">
                       {dev.name}
                     </div>
-                    <div className="text-[10px] text-slate-400 flex items-center gap-1.5">
-                      <span style={{ color: meta.color }}>{meta.short}</span>
-                      <span>·</span>
+                    <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
+                      <span
+                        className="font-medium"
+                        style={{ color: meta.color }}
+                      >
+                        {meta.short}
+                      </span>
+                      <span className="text-slate-300">·</span>
                       <span>{dev.roomName ?? '全屋'}</span>
-                      <span>·</span>
-                      <span>{dev.specs.modelName}</span>
+                      <span className="text-slate-300">·</span>
+                      <span className="truncate">{dev.specs.modelName}</span>
                     </div>
                   </div>
-                  <div className="text-xs font-mono text-amber-300 shrink-0">
+                  <div className="text-xs font-semibold tabular-nums text-slate-800 shrink-0">
                     ¥{dev.specs.priceCny}
                   </div>
                 </div>

@@ -104,7 +104,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   showSensorFov: true,
   showRoomLabels: true,
   showWallCutaway: false,
-  scenePreset: 'home',
+  scenePreset: 'day',
 
   avatarEnabled: false,
   avatarPosition: [2600, 7400],
