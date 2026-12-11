@@ -278,19 +278,33 @@ export const Canvas2D: React.FC<Canvas2DProps> = ({
           fill="url(#grid-2000-light)"
         />
 
-        {/* 上传的原始户型底图 */}
-        {project.underlay.imageUrl && project.underlay.visible && (
-          <image
-            href={project.underlay.imageUrl}
-            x={project.underlay.offsetXMm}
-            y={project.underlay.offsetYMm}
-            width={project.underlay.widthMm}
-            height={project.underlay.heightMm}
-            opacity={project.underlay.opacity}
-            preserveAspectRatio="none"
-            style={{ pointerEvents: 'none' }}
-          />
-        )}
+        {/* 上传的原始户型底图（支持随东/西户镜像同步翻转） */}
+        {project.underlay.imageUrl &&
+          project.underlay.visible &&
+          (() => {
+            const u = project.underlay;
+            const cx = u.offsetXMm + u.widthMm / 2;
+            const cy = u.offsetYMm + u.heightMm / 2;
+            const sx = u.flipX ? -1 : 1;
+            const sy = u.flipY ? -1 : 1;
+            const transform =
+              u.flipX || u.flipY
+                ? `translate(${cx}, ${cy}) scale(${sx}, ${sy}) translate(${-cx}, ${-cy})`
+                : undefined;
+            return (
+              <image
+                href={u.imageUrl ?? undefined}
+                x={u.offsetXMm}
+                y={u.offsetYMm}
+                width={u.widthMm}
+                height={u.heightMm}
+                opacity={u.opacity}
+                transform={transform}
+                preserveAspectRatio="none"
+                style={{ pointerEvents: 'none' }}
+              />
+            );
+          })()}
 
         {/* 房间浅色建筑平面块 */}
         {project.rooms.map((room) => (

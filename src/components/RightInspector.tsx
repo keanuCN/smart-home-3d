@@ -19,11 +19,14 @@ import {
 import { CATEGORY_META } from '../data/deviceCatalog';
 import { SensorFovResult, isSensorDevice } from '../engine/sensorSimulation';
 import { kelvinToHex } from '../engine/geometry';
+import { TactileRange, TactileSwitch } from './ui/Controls';
 
 interface RightInspectorProps {
   wiringChecks: WiringCheckItem[];
   sensorResults: Record<string, SensorFovResult>;
 }
+
+const TAB_KEYS = ['inspector', 'wiring', 'bom'] as const;
 
 export const RightInspector: React.FC<RightInspectorProps> = ({
   wiringChecks,
@@ -41,6 +44,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     deleteWall,
     rightTab,
     setRightTab,
+    showToast,
   } = useProjectStore();
 
   const selectedDevice = project.devices.find((d) => d.id === selectedDeviceId);
@@ -54,6 +58,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     (sum, d) => sum + (d.specs.priceCny || 0),
     0
   );
+
+  const activeTabIdx = TAB_KEYS.indexOf(rightTab);
 
   const handleExportBomCsv = () => {
     const header = [
@@ -115,29 +121,32 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     a.download = `${project.name}_智能家居BOM与点位清单.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    showToast(`已导出 BOM 清单（${project.devices.length} 台设备）`);
   };
 
   return (
-    <aside className="w-[300px] shrink-0 bg-white border-l border-slate-200 flex flex-col h-full overflow-hidden">
-      {/* 顶部三标签：克制的下划线导航 */}
-      <div className="grid grid-cols-3 border-b border-slate-200 px-2">
+    <aside className="w-[304px] shrink-0 bg-white border-l border-slate-200 flex flex-col h-full overflow-hidden">
+      {/* 顶部三标签：带平滑滑动底线指示器 */}
+      <div className="relative grid grid-cols-3 border-b border-slate-200 px-2">
         <button
+          type="button"
           onClick={() => setRightTab('inspector')}
-          className={`py-3 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer border-b-2 transition ${
+          className={`py-3 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150 ${
             rightTab === 'inspector'
-              ? 'border-blue-600 text-blue-700 font-semibold'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'text-blue-700 font-semibold'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Sliders className="w-3.5 h-3.5" />
           <span>属性</span>
         </button>
         <button
+          type="button"
           onClick={() => setRightTab('wiring')}
-          className={`py-3 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer border-b-2 transition ${
+          className={`py-3 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150 ${
             rightTab === 'wiring'
-              ? 'border-blue-600 text-blue-700 font-semibold'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'text-blue-700 font-semibold'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Zap className="w-3.5 h-3.5" />
@@ -149,21 +158,33 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
           )}
         </button>
         <button
+          type="button"
           onClick={() => setRightTab('bom')}
-          className={`py-3 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer border-b-2 transition ${
+          className={`py-3 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150 ${
             rightTab === 'bom'
-              ? 'border-blue-600 text-blue-700 font-semibold'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'text-blue-700 font-semibold'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <ClipboardList className="w-3.5 h-3.5" />
           <span>清单</span>
         </button>
+
+        {/* 平滑滑动指示下划线 */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-2 h-[2px] rounded-full bg-blue-600"
+          style={{
+            width: 'calc((100% - 16px) / 3)',
+            transform: `translateX(${activeTabIdx * 100}%)`,
+            transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1)',
+          }}
+        />
       </div>
 
       {/* === TAB 1: 属性检查器 === */}
       {rightTab === 'inspector' && (
-        <div className="flex-1 overflow-y-auto p-4 space-y-5">
+        <div key="tab-inspector" className="flex-1 overflow-y-auto p-4 space-y-5 uiv-panel-fade">
           {selectedDevice ? (
             <>
               <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
@@ -187,8 +208,13 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   </div>
                 </div>
                 <button
-                  onClick={() => deleteDevice(selectedDevice.id)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer transition"
+                  type="button"
+                  onClick={() => {
+                    const name = selectedDevice.name;
+                    deleteDevice(selectedDevice.id);
+                    showToast(`已移除「${name}」`);
+                  }}
+                  className="p-1.5 rounded-xl uiv-btn-surface hover:!text-rose-600 hover:!border-rose-200 hover:!bg-rose-50 cursor-pointer"
                   title="删除设备"
                   aria-label="删除设备"
                 >
@@ -196,7 +222,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 </button>
               </div>
 
-              {/* 基础名称 */}
+              {/* 名称 */}
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-slate-700">
                   设备名称
@@ -206,7 +232,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   onChange={(e) =>
                     updateDevice(selectedDevice.id, { name: e.target.value })
                   }
-                  className="w-full h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition"
+                  className="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition"
                 />
               </div>
 
@@ -216,7 +242,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   <span className="text-xs font-semibold text-slate-800">
                     空间坐标 (mm)
                   </span>
-                  <span className="text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
                     {selectedDevice.roomName ?? '全屋'}
                   </span>
                 </div>
@@ -240,7 +266,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                           next[idx] = val;
                           updateDevice(selectedDevice.id, { position: next });
                         }}
-                        className="w-full h-8 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs tabular-nums text-slate-900 outline-none focus:bg-white focus:border-blue-500"
+                        className="w-full h-8 px-2 rounded-xl bg-slate-50 border border-slate-200 text-xs tabular-nums text-slate-900 outline-none focus:bg-white focus:border-blue-500 transition"
                       />
                     </div>
                   ))}
@@ -259,18 +285,15 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                       {selectedDevice.specs.txPowerDbm ?? 22} dBm
                     </span>
                   </div>
-                  <input
-                    type="range"
+                  <TactileRange
+                    ariaLabel="发射功率"
                     min={10}
                     max={27}
                     step={1}
                     value={selectedDevice.specs.txPowerDbm ?? 22}
-                    onChange={(e) =>
-                      updateDeviceSpecs(selectedDevice.id, {
-                        txPowerDbm: Number(e.target.value),
-                      })
+                    onChange={(v) =>
+                      updateDeviceSpecs(selectedDevice.id, { txPowerDbm: v })
                     }
-                    className="w-full"
                   />
                   <p className="text-[11px] text-slate-500 leading-relaxed">
                     拖动路由器位置可实时查看承重剪力墙对 5GHz 信号的衰减影响。
@@ -293,18 +316,16 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                             {selectedDevice.rotationDeg}°
                           </span>
                         </div>
-                        <input
-                          type="range"
+                        <TactileRange
+                          ariaLabel="水平朝向角度"
                           min={0}
                           max={360}
                           step={5}
                           value={selectedDevice.rotationDeg}
-                          onChange={(e) =>
-                            updateDevice(selectedDevice.id, {
-                              rotationDeg: Number(e.target.value),
-                            })
+                          accentColor="#059669"
+                          onChange={(v) =>
+                            updateDevice(selectedDevice.id, { rotationDeg: v })
                           }
-                          className="w-full"
                         />
                       </div>
 
@@ -320,18 +341,16 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                             m
                           </span>
                         </div>
-                        <input
-                          type="range"
+                        <TactileRange
+                          ariaLabel="有效探测距离"
                           min={1500}
                           max={9000}
                           step={200}
                           value={selectedDevice.specs.maxRangeMm ?? 5000}
-                          onChange={(e) =>
-                            updateDeviceSpecs(selectedDevice.id, {
-                              maxRangeMm: Number(e.target.value),
-                            })
+                          accentColor="#059669"
+                          onChange={(v) =>
+                            updateDeviceSpecs(selectedDevice.id, { maxRangeMm: v })
                           }
-                          className="w-full"
                         />
                       </div>
 
@@ -344,18 +363,18 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                             {selectedDevice.specs.fovHorizontalDeg ?? 120}°
                           </span>
                         </div>
-                        <input
-                          type="range"
+                        <TactileRange
+                          ariaLabel="水平视场角"
                           min={30}
                           max={360}
                           step={10}
                           value={selectedDevice.specs.fovHorizontalDeg ?? 120}
-                          onChange={(e) =>
+                          accentColor="#059669"
+                          onChange={(v) =>
                             updateDeviceSpecs(selectedDevice.id, {
-                              fovHorizontalDeg: Number(e.target.value),
+                              fovHorizontalDeg: v,
                             })
                           }
-                          className="w-full"
                         />
                       </div>
 
@@ -372,27 +391,30 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   );
                 })()}
 
-              {/* 照明参数 */}
+              {/* 智能灯具参数（Uiverse 拨动开关 + 真实色温光谱滑块） */}
               {selectedDevice.category === 'smart_light' && (
                 <div className="space-y-4 pt-3 border-t border-slate-100">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-800">
-                      灯具电源
-                    </span>
-                    <button
-                      onClick={() =>
+                    <div>
+                      <div className="text-xs font-semibold text-slate-800">
+                        灯具电源
+                      </div>
+                      <div className="text-[11px] text-slate-500">
+                        {selectedDevice.specs.isOn ? '实时照明已开启' : '当前处于关闭态'}
+                      </div>
+                    </div>
+                    <TactileSwitch
+                      ariaLabel="切换灯具电源"
+                      checked={Boolean(selectedDevice.specs.isOn)}
+                      onChange={(checked) =>
                         updateDeviceSpecs(selectedDevice.id, {
-                          isOn: !selectedDevice.specs.isOn,
+                          isOn: checked,
+                          brightness: checked
+                            ? Math.max(20, selectedDevice.specs.brightness || 80)
+                            : selectedDevice.specs.brightness,
                         })
                       }
-                      className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition ${
-                        selectedDevice.specs.isOn
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {selectedDevice.specs.isOn ? '开启' : '关闭'}
-                    </button>
+                    />
                   </div>
 
                   <div className="space-y-1.5">
@@ -402,27 +424,27 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         {selectedDevice.specs.brightness ?? 80}%
                       </span>
                     </div>
-                    <input
-                      type="range"
+                    <TactileRange
+                      ariaLabel="灯具亮度"
                       min={0}
                       max={100}
                       value={selectedDevice.specs.brightness ?? 80}
-                      onChange={(e) =>
+                      accentColor="#D97706"
+                      onChange={(v) =>
                         updateDeviceSpecs(selectedDevice.id, {
-                          brightness: Number(e.target.value),
-                          isOn: Number(e.target.value) > 0,
+                          brightness: v,
+                          isOn: v > 0,
                         })
                       }
-                      className="w-full"
                     />
                   </div>
 
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs items-center">
-                      <span className="font-medium text-slate-700">色温</span>
+                      <span className="font-medium text-slate-700">色温光谱</span>
                       <span className="flex items-center gap-1.5 tabular-nums font-semibold text-slate-900">
                         <span
-                          className="w-3.5 h-3.5 rounded-full border border-slate-300"
+                          className="w-3.5 h-3.5 rounded-full border border-slate-300 shadow-xs"
                           style={{
                             backgroundColor: kelvinToHex(
                               selectedDevice.specs.colorTempK ?? 4000
@@ -432,18 +454,16 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         {selectedDevice.specs.colorTempK ?? 4000} K
                       </span>
                     </div>
-                    <input
-                      type="range"
+                    <TactileRange
+                      ariaLabel="灯具色温"
                       min={2700}
                       max={6500}
                       step={100}
                       value={selectedDevice.specs.colorTempK ?? 4000}
-                      onChange={(e) =>
-                        updateDeviceSpecs(selectedDevice.id, {
-                          colorTempK: Number(e.target.value),
-                        })
+                      trackGradient="linear-gradient(90deg, #FDBA74 0%, #FEF3C7 45%, #E0F2FE 100%)"
+                      onChange={(v) =>
+                        updateDeviceSpecs(selectedDevice.id, { colorTempK: v })
                       }
-                      className="w-full"
                     />
                   </div>
                 </div>
@@ -464,18 +484,18 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         %
                       </span>
                     </div>
-                    <input
-                      type="range"
+                    <TactileRange
+                      ariaLabel="窗帘开合比例"
                       min={0}
                       max={1}
                       step={0.05}
                       value={selectedDevice.specs.curtainOpenRatio ?? 0.7}
-                      onChange={(e) =>
+                      accentColor="#7C3AED"
+                      onChange={(v) =>
                         updateDeviceSpecs(selectedDevice.id, {
-                          curtainOpenRatio: Number(e.target.value),
+                          curtainOpenRatio: v,
                         })
                       }
-                      className="w-full"
                     />
                   </div>
 
@@ -491,18 +511,18 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         m
                       </span>
                     </div>
-                    <input
-                      type="range"
+                    <TactileRange
+                      ariaLabel="滑轨长度"
                       min={1500}
                       max={6000}
                       step={100}
                       value={selectedDevice.specs.curtainWidthMm ?? 3000}
-                      onChange={(e) =>
+                      accentColor="#7C3AED"
+                      onChange={(v) =>
                         updateDeviceSpecs(selectedDevice.id, {
-                          curtainWidthMm: Number(e.target.value),
+                          curtainWidthMm: v,
                         })
                       }
-                      className="w-full"
                     />
                   </div>
                 </div>
@@ -520,8 +540,12 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   </div>
                 </div>
                 <button
-                  onClick={() => deleteWall(selectedWall.id)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                  type="button"
+                  onClick={() => {
+                    deleteWall(selectedWall.id);
+                    showToast('已删除选中墙体');
+                  }}
+                  className="p-1.5 rounded-xl uiv-btn-surface hover:!text-rose-600 hover:!border-rose-200 hover:!bg-rose-50 cursor-pointer"
                   title="删除墙体"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -539,21 +563,21 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                       const active = selectedWall.material === matKey;
                       return (
                         <button
+                          type="button"
                           key={matKey}
-                          onClick={() =>
+                          onClick={() => {
                             updateWall(selectedWall.id, {
                               material: matKey,
                               thickness: m.defaultThickness,
-                            })
-                          }
-                          className={`w-full px-3 py-2.5 rounded-xl border text-left flex items-center justify-between cursor-pointer transition ${
-                            active
-                              ? 'bg-blue-50 border-blue-500 text-blue-800'
-                              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                            });
+                            showToast(`已切换为「${m.label}」(-${m.attenuation5G}dB)`);
+                          }}
+                          className={`w-full px-3 py-2.5 rounded-xl text-left flex items-center justify-between cursor-pointer ${
+                            active ? 'uiv-btn-active-blue' : 'uiv-btn-surface'
                           }`}
                         >
                           <span className="text-xs font-medium">{m.label}</span>
-                          <span className="text-xs tabular-nums text-slate-500">
+                          <span className="text-xs tabular-nums opacity-75">
                             -{m.attenuation5G} dB
                           </span>
                         </button>
@@ -575,7 +599,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         thickness: Math.max(40, Number(e.target.value) || 120),
                       })
                     }
-                    className="mt-1 w-full h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs tabular-nums text-slate-900"
+                    className="mt-1 w-full h-8 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs tabular-nums text-slate-900"
                   />
                 </div>
                 <div>
@@ -589,14 +613,14 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         height: Math.max(1000, Number(e.target.value) || 2800),
                       })
                     }
-                    className="mt-1 w-full h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs tabular-nums text-slate-900"
+                    className="mt-1 w-full h-8 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs tabular-nums text-slate-900"
                   />
                 </div>
               </div>
             </div>
           ) : (
             <div className="py-12 px-4 text-center flex flex-col items-center">
-              <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+              <div className="w-10 h-10 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3 shadow-inner">
                 <MousePointerClick className="w-5 h-5" />
               </div>
               <div className="text-xs font-semibold text-slate-800">
@@ -612,7 +636,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
       {/* === TAB 2: 水电与仿真避坑诊断 === */}
       {rightTab === 'wiring' && (
-        <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
+        <div key="tab-wiring" className="flex-1 overflow-y-auto p-3.5 space-y-2.5 uiv-panel-fade">
           {wiringChecks.length === 0 ? (
             <div className="py-12 text-center text-emerald-700 flex flex-col items-center gap-2">
               <CheckCircle2 className="w-8 h-8 text-emerald-500" />
@@ -624,19 +648,19 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
             wiringChecks.map((item) => {
               const style =
                 item.severity === 'critical'
-                  ? 'bg-rose-50 border-rose-200 text-rose-950'
+                  ? 'bg-rose-50/90 border-rose-200 text-rose-950 hover:border-rose-300'
                   : item.severity === 'warning'
-                  ? 'bg-amber-50 border-amber-200 text-amber-950'
-                  : 'bg-slate-50 border-slate-200 text-slate-800';
+                  ? 'bg-amber-50/90 border-amber-200 text-amber-950 hover:border-amber-300'
+                  : 'bg-slate-50 border-slate-200 text-slate-800 hover:border-slate-300';
               return (
                 <div
                   key={item.id}
                   onClick={() => {
                     if (item.deviceId) selectDevice(item.deviceId);
                   }}
-                  className={`p-3 rounded-xl border ${style} ${
+                  className={`p-3 rounded-xl border transition-all duration-150 ${style} ${
                     item.deviceId
-                      ? 'cursor-pointer hover:shadow-xs transition'
+                      ? 'cursor-pointer hover:shadow-[0_3px_10px_rgba(15,23,42,0.06)] active:scale-[0.99]'
                       : ''
                   }`}
                 >
@@ -670,7 +694,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
       {/* === TAB 3: BOM 清单与预算 === */}
       {rightTab === 'bom' && (
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div key="tab-bom" className="flex-1 flex flex-col overflow-hidden uiv-panel-fade">
           <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <div>
               <div className="text-[11px] text-slate-500">
@@ -681,22 +705,23 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               </div>
             </div>
             <button
+              type="button"
               onClick={handleExportBomCsv}
-              className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer transition"
+              className="h-8.5 px-3.5 rounded-xl uiv-btn-accent text-xs font-medium flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               导出 CSV
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 px-2 py-1">
+          <div className="flex-1 overflow-y-auto px-2 py-1.5 space-y-0.5">
             {project.devices.map((dev) => {
               const meta = CATEGORY_META[dev.category];
               return (
                 <div
                   key={dev.id}
                   onClick={() => selectDevice(dev.id)}
-                  className="px-2.5 py-2.5 rounded-lg hover:bg-slate-50 cursor-pointer flex items-center justify-between gap-2 transition"
+                  className="px-2.5 py-2.5 rounded-xl border border-transparent hover:bg-slate-50 hover:border-slate-200/70 active:scale-[0.99] cursor-pointer flex items-center justify-between gap-2 transition-all duration-150"
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-medium text-slate-900 truncate">

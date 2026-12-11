@@ -147,6 +147,8 @@ export interface UnderlayConfig {
   offsetYMm: number;
   widthMm: number;
   heightMm: number;
+  flipX?: boolean;
+  flipY?: boolean;
 }
 
 export interface FloorplanProject {
@@ -156,6 +158,10 @@ export interface FloorplanProject {
   totalWidthMm: number;
   totalDepthMm: number;
   defaultCeilingMm: number;
+  mirroredX?: boolean;
+  mirroredY?: boolean;
+  /** 0 = 顶部朝南/底部朝北（默认户型图习惯）, 每次顺时针旋转 +90° */
+  rotationDeg?: number;
   walls: Wall[];
   openings: Opening[];
   rooms: Room[];

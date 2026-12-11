@@ -39,6 +39,10 @@ interface ProjectStore {
   // 右侧抽屉模式
   rightTab: 'inspector' | 'wiring' | 'bom';
 
+  // 轻量交互反馈 Toast
+  toast: { id: number; text: string } | null;
+  showToast: (text: string) => void;
+
   // Actions
   loadPreset: (presetId: 'jinmao-101' | 'compact-89' | 'blank') => void;
   setViewMode: (mode: ViewMode) => void;
@@ -72,6 +76,9 @@ interface ProjectStore {
   setAvatarPosition: (pos: [number, number]) => void;
   setRightTab: (tab: 'inspector' | 'wiring' | 'bom') => void;
   importProjectJson: (json: FloorplanProject) => void;
+  mirrorHorizontal: () => void;
+  mirrorVertical: () => void;
+  rotateProject90: () => void;
 }
 
 function findRoomNameForPoint(project: FloorplanProject, x: number, y: number): string {
@@ -110,6 +117,17 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   avatarPosition: [2600, 7400],
 
   rightTab: 'inspector',
+
+  toast: null,
+  showToast: (text) => {
+    const id = Date.now();
+    set({ toast: { id, text } });
+    window.setTimeout(() => {
+      if (get().toast?.id === id) {
+        set({ toast: null });
+      }
+    }, 2400);
+  },
 
   loadPreset: (presetId) => {
     if (presetId === 'jinmao-101') {
@@ -212,6 +230,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
       placingCatalogItem: null,
       rightTab: 'inspector',
     });
+    get().showToast(`已布置「${item.name}」到 ${roomName}`);
   },
 
   updateDevice: (id, patch) => {
@@ -381,6 +400,14 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
       scenePreset: preset,
       project: { ...project, devices },
     });
+    const labels: Record<ScenePreset, string> = {
+      day: '日光模式',
+      home: '回家模式',
+      cinema: '观影模式',
+      night_walk: '起夜微光模式',
+      away: '离家模式',
+    };
+    get().showToast(`已切换至「${labels[preset]}」`);
   },
 
   setAvatarEnabled: (v) => set({ avatarEnabled: v }),
@@ -392,4 +419,111 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
       selectedDeviceId: null,
       selectedWallId: null,
     }),
+
+  mirrorHorizontal: () => {
+    const { project, avatarPosition } = get();
+    const W = project.totalWidthMm;
+    const normDeg = (d: number) => ((d % 360) + 360) % 360;
+    const nextMirrored = !project.mirroredX;
+
+    set({
+      project: {
+        ...project,
+        mirroredX: nextMirrored,
+        walls: project.walls.map((w) => ({
+          ...w,
+          start: [W - w.start[0], w.start[1]],
+          end: [W - w.end[0], w.end[1]],
+        })),
+        rooms: project.rooms.map((r) => ({
+          ...r,
+          polygon: r.polygon
+            .map(([x, y]) => [W - x, y] as [number, number])
+            .reverse(),
+        })),
+        devices: project.devices.map((d) => ({
+          ...d,
+          position: [W - d.position[0], d.position[1], d.position[2]],
+          rotationDeg: normDeg(180 - d.rotationDeg),
+        })),
+        underlay: {
+          ...project.underlay,
+          offsetXMm: W - (project.underlay.offsetXMm + project.underlay.widthMm),
+          flipX: !project.underlay.flipX,
+        },
+      },
+      avatarPosition: [W - avatarPosition[0], avatarPosition[1]],
+    });
+    get().showToast(
+      nextMirrored ? '已左右镜像为「东户」朝向' : '已还原为「西户」原向'
+    );
+  },
+
+  mirrorVertical: () => {
+    const { project, avatarPosition } = get();
+    const D = project.totalDepthMm;
+    const normDeg = (d: number) => ((d % 360) + 360) % 360;
+
+    set({
+      project: {
+        ...project,
+        mirroredY: !project.mirroredY,
+        walls: project.walls.map((w) => ({
+          ...w,
+          start: [w.start[0], D - w.start[1]],
+          end: [w.end[0], D - w.end[1]],
+        })),
+        rooms: project.rooms.map((r) => ({
+          ...r,
+          polygon: r.polygon
+            .map(([x, y]) => [x, D - y] as [number, number])
+            .reverse(),
+        })),
+        devices: project.devices.map((d) => ({
+          ...d,
+          position: [d.position[0], D - d.position[1], d.position[2]],
+          rotationDeg: normDeg(-d.rotationDeg),
+        })),
+        underlay: {
+          ...project.underlay,
+          offsetYMm: D - (project.underlay.offsetYMm + project.underlay.heightMm),
+          flipY: !project.underlay.flipY,
+        },
+      },
+      avatarPosition: [avatarPosition[0], D - avatarPosition[1]],
+    });
+    get().showToast('已执行南北上下镜像');
+  },
+
+  rotateProject90: () => {
+    const { project, avatarPosition } = get();
+    const W = project.totalWidthMm;
+    const D = project.totalDepthMm;
+    const normDeg = (d: number) => ((d % 360) + 360) % 360;
+
+    set({
+      project: {
+        ...project,
+        totalWidthMm: D,
+        totalDepthMm: W,
+        rotationDeg: normDeg((project.rotationDeg ?? 0) + 90),
+        walls: project.walls.map((w) => ({
+          ...w,
+          start: [D - w.start[1], w.start[0]],
+          end: [D - w.end[1], w.end[0]],
+        })),
+        rooms: project.rooms.map((r) => ({
+          ...r,
+          polygon: r.polygon.map(([x, y]) => [D - y, x] as [number, number]),
+        })),
+        devices: project.devices.map((d) => ({
+          ...d,
+          position: [D - d.position[1], d.position[0], d.position[2]],
+          rotationDeg: normDeg(d.rotationDeg + 90),
+        })),
+      },
+      avatarPosition: [D - avatarPosition[1], avatarPosition[0]],
+    });
+    get().showToast('已顺时针旋转整屋 90°');
+  },
 }));

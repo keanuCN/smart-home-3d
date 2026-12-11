@@ -11,17 +11,24 @@ import {
 } from 'lucide-react';
 import { useProjectStore } from '../store/useProjectStore';
 import { ScenePreset, SignalBand } from '../types/floorplan';
+import { SlidingSegmentedControl } from './ui/Controls';
 
-const SCENE_OPTIONS: { id: ScenePreset; label: string; icon: React.ReactNode }[] = [
-  { id: 'day', label: '日光', icon: <Sun className="w-3.5 h-3.5" /> },
-  { id: 'home', label: '回家', icon: <Home className="w-3.5 h-3.5" /> },
-  { id: 'cinema', label: '观影', icon: <Tv className="w-3.5 h-3.5" /> },
-  { id: 'night_walk', label: '起夜', icon: <Moon className="w-3.5 h-3.5" /> },
+const BAND_OPTIONS: { value: SignalBand; label: string }[] = [
+  { value: '5G', label: '5G' },
+  { value: '2.4G', label: '2.4G' },
+  { value: 'zigbee', label: 'Zigbee' },
+];
+
+const SCENE_OPTIONS: { value: ScenePreset; label: string; icon: React.ReactNode }[] = [
+  { value: 'day', label: '日光', icon: <Sun className="w-3.5 h-3.5" /> },
+  { value: 'home', label: '回家', icon: <Home className="w-3.5 h-3.5" /> },
+  { value: 'cinema', label: '观影', icon: <Tv className="w-3.5 h-3.5" /> },
+  { value: 'night_walk', label: '起夜', icon: <Moon className="w-3.5 h-3.5" /> },
 ];
 
 /**
- * 画布底部居中悬浮控制岛（类似 Figma / Shapr3D 的空间操作工具坞）
- * 将图层开关、频段切换、剖切视角与场景氛围从顶部栏解耦，提升画布呼吸感
+ * 画布底部悬浮控制岛（Uiverse 触感交互升级版）
+ * 带立体白滑动分段器与物理按压反馈胶囊按键
  */
 export const CanvasDock: React.FC = () => {
   const {
@@ -42,15 +49,14 @@ export const CanvasDock: React.FC = () => {
 
   return (
     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 max-w-[calc(100%-24px)] overflow-x-auto">
-      <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_8px_28px_rgba(15,23,42,0.10)] border border-slate-200/80 px-2 py-1.5 flex items-center gap-1.5">
-        {/* Wi-Fi 热力图开关 + 频段 */}
-        <div className="flex items-center gap-0.5">
+      <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_10px_32px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-slate-200/85 px-2.5 py-1.5 flex items-center gap-2">
+        {/* Wi-Fi 热力图开关 + 滑动频段选择器 */}
+        <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onClick={() => setShowWifiHeatmap(!showWifiHeatmap)}
-            className={`h-8 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition ${
-              showWifiHeatmap
-                ? 'bg-blue-50 text-blue-700'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            className={`h-8 px-3 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+              showWifiHeatmap ? 'uiv-btn-active-blue' : 'uiv-btn-surface'
             }`}
           >
             <Wifi className="w-3.5 h-3.5" />
@@ -58,21 +64,13 @@ export const CanvasDock: React.FC = () => {
           </button>
 
           {showWifiHeatmap && (
-            <div className="flex items-center bg-slate-100 p-0.5 rounded-lg ml-0.5">
-              {(['5G', '2.4G', 'zigbee'] as SignalBand[]).map((b) => (
-                <button
-                  key={b}
-                  onClick={() => setSignalBand(b)}
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-medium whitespace-nowrap cursor-pointer transition ${
-                    signalBand === b
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  {b === 'zigbee' ? 'Zigbee' : b}
-                </button>
-              ))}
-            </div>
+            <SlidingSegmentedControl
+              ariaLabel="无线频段切换"
+              options={BAND_OPTIONS}
+              value={signalBand}
+              onChange={setSignalBand}
+              size="xs"
+            />
           )}
         </div>
 
@@ -80,11 +78,10 @@ export const CanvasDock: React.FC = () => {
 
         {/* 雷达视场 */}
         <button
+          type="button"
           onClick={() => setShowSensorFov(!showSensorFov)}
-          className={`h-8 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition ${
-            showSensorFov
-              ? 'bg-emerald-50 text-emerald-700'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+          className={`h-8 px-3 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+            showSensorFov ? 'uiv-btn-active-emerald' : 'uiv-btn-surface'
           }`}
         >
           <Radio className="w-3.5 h-3.5" />
@@ -93,11 +90,12 @@ export const CanvasDock: React.FC = () => {
 
         {/* 房间标签 */}
         <button
+          type="button"
           onClick={() => setShowRoomLabels(!showRoomLabels)}
-          className={`h-8 px-2 rounded-xl text-xs font-medium flex items-center gap-1 whitespace-nowrap cursor-pointer transition ${
+          className={`h-8 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
             showRoomLabels
-              ? 'bg-slate-100 text-slate-900'
-              : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+              ? 'uiv-btn-surface border-slate-300 text-slate-900'
+              : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800 border border-transparent transition'
           }`}
           title="显示或隐藏房间名称标注"
         >
@@ -108,11 +106,10 @@ export const CanvasDock: React.FC = () => {
         {/* 矮墙剖切（3D 专用） */}
         {viewMode === '3d' && (
           <button
+            type="button"
             onClick={() => setShowWallCutaway(!showWallCutaway)}
-            className={`h-8 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition ${
-              showWallCutaway
-                ? 'bg-blue-50 text-blue-700'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            className={`h-8 px-3 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+              showWallCutaway ? 'uiv-btn-active-blue' : 'uiv-btn-surface'
             }`}
             title="降低墙体高度便于俯视全屋信号与传感器覆盖"
           >
@@ -121,26 +118,17 @@ export const CanvasDock: React.FC = () => {
           </button>
         )}
 
-        {/* 灯光与窗帘场景演练（3D 专用） */}
+        {/* 灯光与窗帘场景滑块（3D 专用） */}
         {viewMode === '3d' && (
           <>
             <div className="h-4 w-px bg-slate-200 shrink-0" />
-            <div className="flex items-center bg-slate-100 p-0.5 rounded-xl">
-              {SCENE_OPTIONS.map((sc) => (
-                <button
-                  key={sc.id}
-                  onClick={() => applyScenePreset(sc.id)}
-                  className={`h-7 px-2.5 rounded-lg text-xs font-medium flex items-center gap-1 whitespace-nowrap cursor-pointer transition ${
-                    scenePreset === sc.id
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  {sc.icon}
-                  <span>{sc.label}</span>
-                </button>
-              ))}
-            </div>
+            <SlidingSegmentedControl
+              ariaLabel="智能家居灯光场景"
+              options={SCENE_OPTIONS}
+              value={scenePreset}
+              onChange={applyScenePreset}
+              size="xs"
+            />
           </>
         )}
       </div>

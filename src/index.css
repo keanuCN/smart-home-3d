@@ -13,6 +13,8 @@
   --accent: #2563EB;
   --accent-hover: #1D4ED8;
   --accent-soft: #EFF6FF;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 * {
@@ -42,32 +44,337 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp light-mode range slider */
-input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 4px;
-  border-radius: 9999px;
-  background: #E2E8F0;
-  outline: none;
-  cursor: pointer;
+/* =========================================================
+   Uiverse-inspired Tactile Studio Controls (Light Edition)
+   ========================================================= */
+
+/* 1. Primary tactile button with subtle sheen sweep & physical press */
+.uiv-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+  color: #FFFFFF;
+  border: 1px solid #0F172A;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 2px rgba(15, 23, 42, 0.18),
+    0 3px 8px rgba(15, 23, 42, 0.12);
+  transition:
+    transform 140ms var(--ease-tactile),
+    box-shadow 180ms var(--ease-out-expo),
+    filter 180ms ease;
 }
 
-input[type="range"]::-webkit-slider-thumb {
+.uiv-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.18) 48%,
+    transparent 72%
+  );
+  transform: translateX(-130%);
+  transition: transform 520ms var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.uiv-btn-primary:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 4px 14px rgba(15, 23, 42, 0.2);
+  filter: brightness(1.06);
+}
+
+.uiv-btn-primary:hover::after {
+  transform: translateX(130%);
+}
+
+.uiv-btn-primary:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.35),
+    0 1px 2px rgba(15, 23, 42, 0.14);
+}
+
+/* 2. Accent indigo tactile button (CTAs like Export CSV / Active Walk Mode) */
+.uiv-btn-accent {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  color: #FFFFFF;
+  border: 1px solid #1D4ED8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 1px 2px rgba(37, 99, 235, 0.25),
+    0 4px 12px rgba(37, 99, 235, 0.22);
+  transition:
+    transform 140ms var(--ease-tactile),
+    box-shadow 180ms var(--ease-out-expo),
+    filter 180ms ease;
+}
+
+.uiv-btn-accent::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.26) 48%,
+    transparent 72%
+  );
+  transform: translateX(-130%);
+  transition: transform 520ms var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.uiv-btn-accent:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 6px 16px rgba(37, 99, 235, 0.3);
+  filter: brightness(1.04);
+}
+
+.uiv-btn-accent:hover::after {
+  transform: translateX(130%);
+}
+
+.uiv-btn-accent:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    inset 0 1px 3px rgba(15, 23, 42, 0.22),
+    0 1px 2px rgba(37, 99, 235, 0.2);
+}
+
+/* 3. Ceramic tactile surface button (Secondary buttons & icon keys) */
+.uiv-btn-surface {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  color: #334155;
+  border: 1px solid #E2E8F0;
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 1px 2px rgba(15, 23, 42, 0.05);
+  transition:
+    transform 140ms var(--ease-tactile),
+    border-color 180ms ease,
+    box-shadow 180ms var(--ease-out-expo),
+    background-color 180ms ease,
+    color 160ms ease;
+}
+
+.uiv-btn-surface:hover {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: #CBD5E1;
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 3px 10px rgba(15, 23, 42, 0.07);
+}
+
+.uiv-btn-surface:active {
+  transform: translateY(1px) scale(0.98);
+  background: #F1F5F9;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* 4. Soft tinted active button (Toggleable chips in Dock / TopBar) */
+.uiv-btn-active-blue {
+  background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%);
+  color: #1D4ED8;
+  border: 1px solid #93C5FD;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 3px rgba(37, 99, 235, 0.12);
+  transition:
+    transform 140ms var(--ease-tactile),
+    box-shadow 180ms var(--ease-out-expo),
+    background 180ms ease;
+}
+
+.uiv-btn-active-blue:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 3px 10px rgba(37, 99, 235, 0.16);
+}
+
+.uiv-btn-active-blue:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.uiv-btn-active-emerald {
+  background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%);
+  color: #047857;
+  border: 1px solid #6EE7B7;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 3px rgba(5, 150, 105, 0.12);
+  transition:
+    transform 140ms var(--ease-tactile),
+    box-shadow 180ms var(--ease-out-expo);
+}
+
+.uiv-btn-active-emerald:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* 5. Icon micro-motion helpers (child carries motion, button stays anchored) */
+.uiv-icon-spin-hover:hover .uiv-icon {
+  transform: rotate(90deg);
+}
+.uiv-icon-flip-hover:hover .uiv-icon {
+  transform: scaleX(-1);
+}
+.uiv-icon-flip-y-hover:hover .uiv-icon {
+  transform: scaleY(-1);
+}
+.uiv-icon-lift-hover:hover .uiv-icon {
+  transform: translateY(-1.5px);
+}
+.uiv-icon {
+  transition: transform 240ms var(--ease-out-expo);
+}
+
+/* 6. Tactile Pill Range Slider with dynamic fill gradient */
+.uiv-range {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  transition: filter 150ms ease;
+}
+
+.uiv-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
   border-radius: 9999px;
   background: #FFFFFF;
   border: 2px solid #2563EB;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
-  transition: transform 140ms ease, background-color 140ms ease;
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.22),
+    0 0 0 0 rgba(37, 99, 235, 0.18);
+  transition:
+    transform 160ms var(--ease-tactile),
+    box-shadow 180ms var(--ease-out-expo),
+    border-color 150ms ease;
 }
 
-input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
-  background: #EFF6FF;
+.uiv-range:hover::-webkit-slider-thumb {
+  transform: scale(1.14);
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.22),
+    0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+.uiv-range:active::-webkit-slider-thumb {
+  transform: scale(1.06);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.28),
+    0 0 0 6px rgba(37, 99, 235, 0.2);
+}
+
+/* 7. Uiverse Mechanical Toggle Switch */
+.uiv-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 9999px;
+  border: 1px solid #CBD5E1;
+  background: #E2E8F0;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  transition:
+    background-color 220ms var(--ease-out-expo),
+    border-color 220ms var(--ease-out-expo),
+    box-shadow 220ms ease;
+}
+
+.uiv-switch[data-checked="true"] {
+  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  border-color: #1D4ED8;
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.14),
+    0 2px 8px rgba(37, 99, 235, 0.26);
+}
+
+.uiv-switch-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.22),
+    0 0 1px rgba(15, 23, 42, 0.1);
+  transform: translateX(0);
+  transition:
+    transform 240ms var(--ease-tactile),
+    width 160ms var(--ease-tactile);
+}
+
+.uiv-switch[data-checked="true"] .uiv-switch-thumb {
+  transform: translateX(20px);
+}
+
+.uiv-switch:active .uiv-switch-thumb {
+  width: 22px;
+}
+
+.uiv-switch[data-checked="true"]:active .uiv-switch-thumb {
+  transform: translateX(16px);
+}
+
+/* 8. Subtle active pulse dot & smooth panel enter */
+@keyframes soft-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.uiv-live-dot {
+  animation: soft-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.uiv-toast-enter {
+  animation: toast-enter 220ms var(--ease-out-expo) forwards;
+}
+
+@keyframes panel-fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.uiv-panel-fade {
+  animation: panel-fade 180ms var(--ease-out-expo);
 }
 
 /* Subtle light scrollbars */
@@ -87,8 +394,21 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
+  .uiv-btn-primary::after,
+  .uiv-btn-accent::after {
+    display: none;
+  }
+  .uiv-live-dot {
+    animation: none;
+  }
+  .uiv-icon,
+  .uiv-switch-thumb,
+  .uiv-btn-primary,
+  .uiv-btn-accent,
+  .uiv-btn-surface,
+  .uiv-toast-enter,
+  .uiv-panel-fade {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
