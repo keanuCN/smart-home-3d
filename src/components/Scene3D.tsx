@@ -469,53 +469,73 @@ const SmartDeviceMesh3D: React.FC<{
         </group>
       )}
 
-      {/* === 6. 电动窗帘电机 + 高级亚麻色帘布 === */}
+      {/* === 6. 电动窗帘电机 + 电动晾衣机 === */}
       {device.category === 'smart_curtain' &&
-        (() => {
-          const trackW = (device.specs.curtainWidthMm ?? 3000) * S;
-          const openRatio = Math.max(
-            0.05,
-            Math.min(1, device.specs.curtainOpenRatio ?? 0.7)
-          );
-          const panelW = (trackW / 2) * (1 - openRatio * 0.82);
-          const dropH = Math.max(1.8, z * S - 0.12);
-          return (
-            <group>
-              <mesh>
-                <boxGeometry args={[trackW, 0.042, 0.055]} />
-                <meshStandardMaterial
-                  color="#64748B"
-                  metalness={0.5}
-                  roughness={0.35}
-                />
+        (device.specs.mountType === 'ceiling' ? (
+          /* 电动晾衣机隐藏主机 + 双晾衣杆 */
+          <group>
+            <mesh castShadow>
+              <boxGeometry args={[1.35, 0.075, 0.34]} />
+              <meshStandardMaterial color="#F8FAFC" roughness={0.3} />
+            </mesh>
+            <mesh position={[0, -0.042, 0]}>
+              <boxGeometry args={[0.95, 0.01, 0.16]} />
+              <meshBasicMaterial color="#FEF9C3" />
+            </mesh>
+            {[-0.22, 0.22].map((rz, idx) => (
+              <mesh key={idx} position={[0, -0.22, rz]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.016, 0.016, 2.0, 12]} />
+                <meshStandardMaterial color="#94A3B8" metalness={0.65} roughness={0.25} />
               </mesh>
-              <mesh
-                position={[-trackW / 2 + panelW / 2, -dropH / 2, 0]}
-                castShadow
-              >
-                <boxGeometry args={[panelW, dropH, 0.048]} />
-                <meshStandardMaterial
-                  color="#D6CFC2"
-                  transparent
-                  opacity={0.86}
-                  roughness={0.92}
-                />
-              </mesh>
-              <mesh
-                position={[trackW / 2 - panelW / 2, -dropH / 2, 0]}
-                castShadow
-              >
-                <boxGeometry args={[panelW, dropH, 0.048]} />
-                <meshStandardMaterial
-                  color="#D6CFC2"
-                  transparent
-                  opacity={0.86}
-                  roughness={0.92}
-                />
-              </mesh>
-            </group>
-          );
-        })()}
+            ))}
+          </group>
+        ) : (
+          (() => {
+            const trackW = (device.specs.curtainWidthMm ?? 3000) * S;
+            const openRatio = Math.max(
+              0.05,
+              Math.min(1, device.specs.curtainOpenRatio ?? 0.7)
+            );
+            const panelW = (trackW / 2) * (1 - openRatio * 0.82);
+            const dropH = Math.max(1.8, z * S - 0.12);
+            return (
+              <group>
+                <mesh>
+                  <boxGeometry args={[trackW, 0.042, 0.055]} />
+                  <meshStandardMaterial
+                    color="#64748B"
+                    metalness={0.5}
+                    roughness={0.35}
+                  />
+                </mesh>
+                <mesh
+                  position={[-trackW / 2 + panelW / 2, -dropH / 2, 0]}
+                  castShadow
+                >
+                  <boxGeometry args={[panelW, dropH, 0.048]} />
+                  <meshStandardMaterial
+                    color="#D6CFC2"
+                    transparent
+                    opacity={0.86}
+                    roughness={0.92}
+                  />
+                </mesh>
+                <mesh
+                  position={[trackW / 2 - panelW / 2, -dropH / 2, 0]}
+                  castShadow
+                >
+                  <boxGeometry args={[panelW, dropH, 0.048]} />
+                  <meshStandardMaterial
+                    color="#D6CFC2"
+                    transparent
+                    opacity={0.86}
+                    roughness={0.92}
+                  />
+                </mesh>
+              </group>
+            );
+          })()
+        ))}
 
       {/* === 7. 智能墙壁开关 === */}
       {device.category === 'smart_switch' && (
@@ -530,6 +550,124 @@ const SmartDeviceMesh3D: React.FC<{
           </mesh>
         </group>
       )}
+
+      {/* === 8. 安全 / 环境传感（门窗磁/水浸/烟雾/燃气） === */}
+      {device.category === 'env_sensor' && (
+        <group>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.065, 0.065, 0.032, 20]} />
+            <meshStandardMaterial color="#F8FAFC" roughness={0.28} />
+          </mesh>
+          <mesh position={[0, 0.018, 0]}>
+            <cylinderGeometry args={[0.022, 0.022, 0.006, 16]} />
+            <meshBasicMaterial color="#0D9488" />
+          </mesh>
+        </group>
+      )}
+
+      {/* === 9. 智能门锁 === */}
+      {device.category === 'smart_lock' && (
+        <group>
+          <mesh castShadow>
+            <boxGeometry args={[0.08, 0.38, 0.055]} />
+            <meshStandardMaterial color="#1E293B" roughness={0.25} metalness={0.55} />
+          </mesh>
+          <mesh position={[0, 0.09, 0.03]}>
+            <boxGeometry args={[0.045, 0.08, 0.008]} />
+            <meshBasicMaterial color="#38BDF8" />
+          </mesh>
+        </group>
+      )}
+
+      {/* === 10. 智能中控墙屏 === */}
+      {device.category === 'control_panel' && (
+        <group>
+          <mesh castShadow>
+            <boxGeometry args={[0.19, 0.11, 0.024]} />
+            <meshStandardMaterial color="#0F172A" roughness={0.18} metalness={0.3} />
+          </mesh>
+          <mesh position={[0, 0, 0.014]}>
+            <boxGeometry args={[0.165, 0.088, 0.004]} />
+            <meshBasicMaterial color="#3B82F6" />
+          </mesh>
+        </group>
+      )}
+
+      {/* === 11. 智能语音音箱 === */}
+      {device.category === 'smart_speaker' && (
+        <group>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.072, 0.078, 0.17, 24]} />
+            <meshStandardMaterial color="#334155" roughness={0.45} />
+          </mesh>
+          <mesh position={[0, 0.088, 0]}>
+            <cylinderGeometry args={[0.062, 0.062, 0.008, 24]} />
+            <meshBasicMaterial color="#A855F7" />
+          </mesh>
+        </group>
+      )}
+
+      {/* === 12. 暖通与环境控制（空调/地暖/温湿度） === */}
+      {device.category === 'hvac_climate' && (
+        <group>
+          <mesh castShadow>
+            <boxGeometry args={[0.12, 0.12, 0.036]} />
+            <meshStandardMaterial color="#FFFFFF" roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 0.015, 0.02]}>
+            <boxGeometry args={[0.08, 0.045, 0.004]} />
+            <meshBasicMaterial color="#0891B2" />
+          </mesh>
+        </group>
+      )}
+
+      {/* === 13. 智能厨卫与清洁家电（扫地机基站/智能马桶/浴霸/净水器） === */}
+      {device.category === 'smart_appliance' &&
+        (device.specs.mountType === 'ceiling' ? (
+          /* 风暖浴霸吊顶主机 */
+          <group>
+            <mesh>
+              <boxGeometry args={[0.58, 0.06, 0.32]} />
+              <meshStandardMaterial color="#FFFFFF" roughness={0.25} />
+            </mesh>
+            <mesh position={[0, -0.032, 0]}>
+              <boxGeometry args={[0.42, 0.008, 0.18]} />
+              <meshBasicMaterial color="#FEF3C7" />
+            </mesh>
+          </group>
+        ) : device.catalogId.includes('toilet') ? (
+          /* 智能马桶 */
+          <group>
+            <mesh position={[0, 0.02, 0]} castShadow>
+              <boxGeometry args={[0.38, 0.42, 0.64]} />
+              <meshStandardMaterial color="#FFFFFF" roughness={0.18} />
+            </mesh>
+            <mesh position={[0, 0.25, -0.22]} castShadow>
+              <boxGeometry args={[0.36, 0.14, 0.18]} />
+              <meshStandardMaterial color="#F1F5F9" roughness={0.2} />
+            </mesh>
+          </group>
+        ) : device.catalogId.includes('purifier') ? (
+          /* 厨下净水器 */
+          <group>
+            <mesh castShadow>
+              <boxGeometry args={[0.16, 0.42, 0.42]} />
+              <meshStandardMaterial color="#F8FAFC" roughness={0.22} />
+            </mesh>
+          </group>
+        ) : (
+          /* 扫拖机器人上下水基站 */
+          <group>
+            <mesh position={[0, 0.14, -0.06]} castShadow>
+              <boxGeometry args={[0.38, 0.48, 0.34]} />
+              <meshStandardMaterial color="#F8FAFC" roughness={0.28} />
+            </mesh>
+            <mesh position={[0, -0.1, 0.14]} castShadow>
+              <cylinderGeometry args={[0.17, 0.17, 0.095, 24]} />
+              <meshStandardMaterial color="#E2E8F0" roughness={0.3} />
+            </mesh>
+          </group>
+        ))}
 
       {/* 选中或触发悬浮标注 */}
       {(selected || triggered) && (

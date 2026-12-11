@@ -79,7 +79,11 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
       const reqs: string[] = [];
       if (d.specs.requiresNeutralWire) reqs.push('预留零线');
       if (d.specs.requiresPowerSocket) reqs.push('预留220V电源');
+      if (d.specs.requiresSplashSocket) reqs.push('防溅220V插座');
       if (d.specs.requiresPoeCable) reqs.push('预埋Cat6A PoE网线');
+      if (d.specs.requiresWaterDrain) reqs.push('预留上下水(角阀+地漏)');
+      if (d.specs.requires485Bus) reqs.push('预留485通讯总线');
+      if (d.specs.requiresCeilingPower) reqs.push('吊顶预留电源与加固');
       return [
         d.name,
         CATEGORY_META[d.category].label,
@@ -222,18 +226,37 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 </button>
               </div>
 
-              {/* 名称 */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">
-                  设备名称
-                </label>
-                <input
-                  value={selectedDevice.name}
-                  onChange={(e) =>
-                    updateDevice(selectedDevice.id, { name: e.target.value })
-                  }
-                  className="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition"
-                />
+              {/* 名称与自定义参考单价 */}
+              <div className="grid grid-cols-3 gap-2">
+                <div className="col-span-2 space-y-1.5">
+                  <label className="text-xs font-medium text-slate-700">
+                    设备名称
+                  </label>
+                  <input
+                    value={selectedDevice.name}
+                    onChange={(e) =>
+                      updateDevice(selectedDevice.id, { name: e.target.value })
+                    }
+                    className="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-slate-700">
+                    单价 (¥)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step={10}
+                    value={selectedDevice.specs.priceCny}
+                    onChange={(e) =>
+                      updateDeviceSpecs(selectedDevice.id, {
+                        priceCny: Math.max(0, Number(e.target.value) || 0),
+                      })
+                    }
+                    className="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs tabular-nums text-slate-900 outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition"
+                  />
+                </div>
               </div>
 
               {/* 空间定位 */}

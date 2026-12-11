@@ -99,10 +99,16 @@ export type DeviceCategory =
   | 'hub_gateway'
   | 'presence_sensor'
   | 'pir_sensor'
+  | 'env_sensor'
   | 'camera'
+  | 'smart_lock'
   | 'smart_light'
   | 'smart_curtain'
-  | 'smart_switch';
+  | 'smart_switch'
+  | 'control_panel'
+  | 'smart_speaker'
+  | 'hvac_climate'
+  | 'smart_appliance';
 
 export type Ecosystem = 'mijia' | 'aqara' | 'homekit' | 'ha' | 'huawei';
 
@@ -118,10 +124,14 @@ export interface DeviceSpecs {
   isOn?: boolean;
   curtainOpenRatio?: number;    // 0 (closed) to 1 (open)
   curtainWidthMm?: number;
-  requiresNeutralWire?: boolean;
-  requiresPowerSocket?: boolean;
-  requiresPoeCable?: boolean;
-  mountType: 'ceiling' | 'wall' | 'desk' | 'track';
+  requiresNeutralWire?: boolean;     // 开关/中控屏底盒预留零线
+  requiresPowerSocket?: boolean;     // 需预留 220V 电源/插座
+  requiresSplashSocket?: boolean;    // 厨卫需防溅盒 220V 插座
+  requiresPoeCable?: boolean;        // 需预埋超六类 PoE 网线
+  requiresWaterDrain?: boolean;      // 扫地机/净水器需进水角阀+排水地漏
+  requires485Bus?: boolean;          // 中央空调/新风需 485 总线预留
+  requiresCeilingPower?: boolean;    // 晾衣架/浴霸需吊顶独立电源线
+  mountType: 'ceiling' | 'wall' | 'desk' | 'track' | 'floor';
   ecosystems: Ecosystem[];
   priceCny: number;
   brand: string;
